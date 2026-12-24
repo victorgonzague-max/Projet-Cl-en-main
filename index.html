@@ -1223,19 +1223,21 @@ function doPost(e) {
       const grid = document.getElementById('galleryGrid');
       if (!grid) return;
 
-      grid.innerHTML = list.map((item) =>
-        '<div onclick="openLightbox(' + item.id + ')" class="group cursor-pointer bg-white rounded-2xl border border-borderWarm overflow-hidden shadow-sm hover:shadow-md hover:border-ochre transition-all">' +
-        '<div class="aspect-[4/3] relative overflow-hidden bg-charcoal">' +
-        buildGallerySvg(item) +
-        '<span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-black/65 text-white text-[10px] font-semibold">' + item.badge + '</span>' +
-        '<span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-white/90 text-charcoal text-[10px] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">Agrandir</span>' +
-        '</div>' +
-        '<div class="p-4">' +
-        '<div class="font-semibold text-sm text-charcoal">' + item.title + '</div>' +
-        '<p class="text-xs text-muted mt-1 leading-relaxed">' + item.desc + '</p>' +
-        '</div>' +
-        '</div>'
-      ).join('');
+     grid.innerHTML = list.map((d) =>
+  '<div class="bg-white rounded-3xl border border-borderWarm overflow-hidden shadow-sm">' +
+  '<div class="relative h-40 bg-gradient-to-br from-[#2B3D37] to-[#1A1C19] overflow-hidden">' +
+  (d.image ? '<img src="' + d.image + '" alt="' + d.title + '" class="absolute inset-0 w-full h-full object-cover" loading="lazy" />' : '') +
+  '<div class="relative z-10 h-full p-4 flex flex-col justify-between text-white bg-gradient-to-t from-black/75 via-black/25 to-transparent">' +
+  '<span class="self-start px-2.5 py-1 rounded-lg bg-black/45 text-[10px] font-semibold">' + d.tag + '</span>' +
+  '<div class="font-serif text-lg font-semibold leading-snug">' + d.title + '</div>' +
+  '</div>' +
+  '</div>' +
+  '<div class="p-5">' +
+  '<p class="text-xs sm:text-sm text-muted leading-relaxed">' + d.desc + '</p>' +
+  '</div>' +
+  '</div>'
+).join('');
+
     }
 
     function openLightbox(id) {
