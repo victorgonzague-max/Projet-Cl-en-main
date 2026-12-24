@@ -768,7 +768,7 @@
               Enregistrer l'URL
             </button>
           </div>
-          <p class="text-[11px] text-muted mt-1.5">Laissez vide pour fonctionner en mode local. Pour fixer l'URL sur GitHub Pages pour tous les visiteurs, collez-la aussi dans la ante <code>GOOGLE_SCRIPT_URL</code> du fichier <code>index.html</code>.</p>
+          <p class="text-[11px] text-muted mt-1.5">Laissez vide pour fonctionner en mode local. Pour fixer l'URL sur GitHub Pages pour tous les visiteurs, collez-la aussi dans la constante <code>GOOGLE_SCRIPT_URL</code> du fichier <code>index.html</code>.</p>
         </div>
 
         <div class="bg-cream rounded-2xl p-4 border border-borderWarm">
@@ -1158,46 +1158,32 @@ function doPost(e) {
     // 4. GALERIE TÉMOIN LUZECH
     // =====================================================================
     const GALLERY_ITEMS = [
-  { id: 1, phase: 'before', image: 'images/luzech-1.jpg', badge: 'Avant · Structure', title: 'Maçonnerie pierre brute', desc: 'État initial des murs en pierre calcaire du Lot avant rejointoiement et reprise des ouvertures.', accent: '#5C5042' },
-  { id: 2, phase: 'before', image: 'images/luzech-2.jpg', badge: 'Avant · Volumes', title: 'Volumes & plancher existant', desc: 'Configuration d\'origine sur ~100 m² avant restructuration complète des niveaux.', accent: '#4A433B' },
-  { id: 3, phase: 'before', image: 'images/luzech-3.jpg', badge: 'Avant · Charpente', title: 'Charpente traditionnelle', desc: 'Relevé et préparation de la charpente bois existante pour mise en valeur des poutres.', accent: '#69533B' },
-  { id: 4, phase: 'before', image: 'images/luzech-4.jpg', badge: 'Avant · Intérieur', title: 'Espace intérieur initial', desc: 'Aperçu du volume brut avant création des réseaux, isolation et cloisonnement.', accent: '#3D3832' },
-  { id: 5, phase: 'after', image: 'images/luzech-5.jpg', badge: 'En cours · Isolation', title: 'Doublage & placo enduit', desc: 'Mise en place de l\'isolation thermique performante et finitions lisses prêtes à peindre.', accent: '#2E3B35' },
-  { id: 6, phase: 'after', image: 'images/luzech-6.jpg', badge: 'Finition · Sols', title: 'Pose du travertin naturel', desc: 'Sol en pierre naturelle travertin posé dans la pièce de vie pour un rendu chaleureux et durable.', accent: '#8F7347' },
-  { id: 7, phase: 'after', image: 'images/luzech-7.jpg', badge: 'Finition · Alliance', title: 'Mur pierre & enduit contemporain', desc: 'Contraste maîtrisé entre les murs en pierre conservés et les lignes contemporaines.', accent: '#394740' },
-  { id: 8, phase: 'after', image: 'images/luzech-8.jpg', badge: 'Résultat · Luzech', title: 'Pièce de vie finalisée', desc: 'Volume lumineux, menuiseries posées et finitions soignées réalisées par Pop art sous cadre GTMO.', accent: '#23302B' },
-];
+      { id: 1, phase: 'before', image: 'images/luzech-1.jpg', badge: 'Avant · Structure', title: 'Maçonnerie pierre brute', desc: 'État initial des murs en pierre calcaire du Lot avant rejointoiement et reprise des ouvertures.', accent: '#5C5042' },
+      { id: 2, phase: 'before', image: 'images/luzech-2.jpg', badge: 'Avant · Volumes', title: 'Volumes & plancher existant', desc: 'Configuration d\'origine sur ~100 m² avant restructuration complète des niveaux.', accent: '#4A433B' },
+      { id: 3, phase: 'before', image: 'images/luzech-3.jpg', badge: 'Avant · Charpente', title: 'Charpente traditionnelle', desc: 'Relevé et préparation de la charpente bois existante pour mise en valeur des poutres.', accent: '#69533B' },
+      { id: 4, phase: 'before', image: 'images/luzech-4.jpg', badge: 'Avant · Intérieur', title: 'Espace intérieur initial', desc: 'Aperçu du volume brut avant création des réseaux, isolation et cloisonnement.', accent: '#3D3832' },
+      { id: 5, phase: 'after', image: 'images/luzech-5.jpg', badge: 'En cours · Isolation', title: 'Doublage & placo enduit', desc: 'Mise en place de l\'isolation thermique performante et finitions lisses prêtes à peindre.', accent: '#2E3B35' },
+      { id: 6, phase: 'after', image: 'images/luzech-6.jpg', badge: 'Finition · Sols', title: 'Pose du travertin naturel', desc: 'Sol en pierre naturelle travertin posé dans la pièce de vie pour un rendu chaleureux et durable.', accent: '#8F7347' },
+      { id: 7, phase: 'after', image: 'images/luzech-7.jpg', badge: 'Finition · Alliance', title: 'Mur pierre & enduit contemporain', desc: 'Contraste maîtrisé entre les murs en pierre conservés et les lignes contemporaines.', accent: '#394740' },
+      { id: 8, phase: 'after', image: 'images/luzech-8.jpg', badge: 'Résultat · Luzech', title: 'Pièce de vie finalisée', desc: 'Volume lumineux, menuiseries posées et finitions soignées réalisées par Pop art sous cadre GTMO.', accent: '#23302B' },
+    ];
 
-
-   function buildGallerySvg(item) {
-  if (item.image) {
-    return (
-      '<img src="' + item.image + '" alt="' + item.title + '" ' +
-      'class="w-full h-full object-cover" loading="lazy" />'
-    );
-  }
-  if (item.phase === 'before') {
-    return (
-      '<svg viewBox="0 0 320 220" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">' +
-      '<rect width="320" height="220" fill="' + item.accent + '"/>' +
-      '<polygon points="75,105 160,48 245,105" fill="none" stroke="#C4B094" stroke-width="3"/>' +
-      '<rect x="92" y="105" width="136" height="82" fill="none" stroke="#C4B094" stroke-width="2.5"/>' +
-      '<line x1="92" y1="145" x2="228" y2="145" stroke="#C4B094" stroke-width="1.5" stroke-dasharray="4 4"/>' +
-      '</svg>'
-    );
-  }
-  return (
-    '<svg viewBox="0 0 320 220" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">' +
-    '<rect width="320" height="145" fill="' + item.accent + '"/>' +
-    '<rect x="0" y="145" width="320" height="75" fill="#DDD2C0"/>' +
-    '<line x1="0" y1="175" x2="320" y2="175" stroke="#C4B49A" stroke-width="1.5"/>' +
-    '<line x1="110" y1="145" x2="90" y2="220" stroke="#C4B49A" stroke-width="1.5"/>' +
-    '<line x1="210" y1="145" x2="230" y2="220" stroke="#C4B49A" stroke-width="1.5"/>' +
-    '<rect x="180" y="45" width="66" height="100" rx="2" fill="#F5F0E7"/>' +
-    '</svg>'
-  );
-}
-
+    function buildGallerySvg(item) {
+      if (item.image) {
+        return (
+          '<img src="' + item.image + '" alt="' + item.title + '" ' +
+          'class="w-full h-full object-cover" loading="lazy" />'
+        );
+      }
+      if (item.phase === 'before') {
+        return (
+          '<svg viewBox="0 0 320 220" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="320" height="220" fill="' + item.accent + '"/>' +
+          '<polygon points="75,105 160,48 245,105" fill="none" stroke="#C4B094" stroke-width="3"/>' +
+          '<rect x="92" y="105" width="136" height="82" fill="none" stroke="#C4B094" stroke-width="2.5"/>' +
+          '<line x1="92" y1="145" x2="228" y2="145" stroke="#C4B094" stroke-width="1.5" stroke-dasharray="4 4"/>' +
+          '</svg>'
+        );
       }
       return (
         '<svg viewBox="0 0 320 220" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">' +
@@ -1223,21 +1209,19 @@ function doPost(e) {
       const grid = document.getElementById('galleryGrid');
       if (!grid) return;
 
-     grid.innerHTML = list.map((d) =>
-  '<div class="bg-white rounded-3xl border border-borderWarm overflow-hidden shadow-sm">' +
-  '<div class="relative h-40 bg-gradient-to-br from-[#2B3D37] to-[#1A1C19] overflow-hidden">' +
-  (d.image ? '<img src="' + d.image + '" alt="' + d.title + '" class="absolute inset-0 w-full h-full object-cover" loading="lazy" />' : '') +
-  '<div class="relative z-10 h-full p-4 flex flex-col justify-between text-white bg-gradient-to-t from-black/75 via-black/25 to-transparent">' +
-  '<span class="self-start px-2.5 py-1 rounded-lg bg-black/45 text-[10px] font-semibold">' + d.tag + '</span>' +
-  '<div class="font-serif text-lg font-semibold leading-snug">' + d.title + '</div>' +
-  '</div>' +
-  '</div>' +
-  '<div class="p-5">' +
-  '<p class="text-xs sm:text-sm text-muted leading-relaxed">' + d.desc + '</p>' +
-  '</div>' +
-  '</div>'
-).join('');
-
+      grid.innerHTML = list.map((item) =>
+        '<div onclick="openLightbox(' + item.id + ')" class="group cursor-pointer bg-white rounded-2xl border border-borderWarm overflow-hidden shadow-sm hover:shadow-md hover:border-ochre transition-all">' +
+        '<div class="aspect-[4/3] relative overflow-hidden bg-charcoal">' +
+        buildGallerySvg(item) +
+        '<span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-black/65 text-white text-[10px] font-semibold">' + item.badge + '</span>' +
+        '<span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-white/90 text-charcoal text-[10px] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">Agrandir</span>' +
+        '</div>' +
+        '<div class="p-4">' +
+        '<div class="font-semibold text-sm text-charcoal">' + item.title + '</div>' +
+        '<p class="text-xs text-muted mt-1 leading-relaxed">' + item.desc + '</p>' +
+        '</div>' +
+        '</div>'
+      ).join('');
     }
 
     function openLightbox(id) {
@@ -1257,24 +1241,23 @@ function doPost(e) {
     // =====================================================================
     // 5. VIE SUR PLACE & ALENTOURS (0–3 H)
     // =====================================================================
- const DISTANCES_DATA = {
-  '0-40': [
-    { image: 'images/saint-cirq.jpg', tag: '0–40 min · Vallée du Lot', title: 'Saint-Cirq-Lapopie & vallée du Lot', desc: 'Flâner dans les ruelles médiévales, admirer les falaises surplombant le Lot et recevoir vos proches dans un décor patrimonial préservé.' },
-    { image: 'images/cahors.jpg', tag: '0–40 min · Vallée du Lot', title: 'Cingles, vignobles & Cahors', desc: 'Marchés de producteurs, vignobles de Cahors, routes de campagne et points de vue sur les méandres de la rivière.' },
-    { image: 'images/campagne-lot.jpg', tag: '0–40 min · Vallée du Lot', title: 'Matins calmes & nature', desc: 'Le calme de la campagne lotoise dès le réveil, randonnées, baignade en rivière et déconnexion totale loin de l\'agitation.' },
-  ],
-  '1h-1h30': [
-    { image: 'images/rocamadour.jpg', tag: '1 h – 1 h 30 · Causses & Dordogne', title: 'Rocamadour & Gouffre de Padirac', desc: 'Sites emblématiques accessibles à la journée, parfaits pour enrichir les séjours de vos proches ou de vos voyageurs.' },
-    { image: 'images/sarlat.jpg', tag: '1 h – 1 h 30 · Périgord Noir', title: 'Sarlat & vallées de la Dordogne', desc: 'Châteaux, gastronomie du Sud-Ouest et villages classés à un peu plus d\'une heure de route.' },
-    { image: 'images/collonges.jpg', tag: '1 h – 1 h 30 · Corrèze', title: 'Collonges-la-Rouge & Turenne', desc: 'Escapades patrimoniales en grès rouge et marchés estivaux authentiques.' },
-  ],
-  '2h-3h': [
-    { image: 'images/toulouse.jpg', tag: '1 h 30 – 2 h · Métropole', title: 'Toulouse & aéroport international', desc: 'Accès direct aux vols Lille–Toulouse pour rejoindre votre maison du Lot facilement sur un week-end prolongé.' },
-    { image: 'images/aubrac.jpg', tag: '2 h – 3 h · Montagne', title: 'Massif Central & Aubrac', desc: 'Grands plateaux volcaniques, randonnées d\'été et ski de fond l\'hiver à portée de week-end.' },
-    { image: 'images/pyrenees.jpg', tag: '2 h 30 – 3 h · Pyrénées', title: 'Stations des Pyrénées', desc: 'Journées ski ou grands cols pyrénéens pour diversifier les plaisirs en toutes saisons.' },
-  ],
-};
-
+    const DISTANCES_DATA = {
+      '0-40': [
+        { image: 'images/saint-cirq.jpg', tag: '0–40 min · Vallée du Lot', title: 'Saint-Cirq-Lapopie & vallée du Lot', desc: 'Flâner dans les ruelles médiévales, admirer les falaises surplombant le Lot et recevoir vos proches dans un décor patrimonial préservé.' },
+        { image: 'images/cahors.jpg', tag: '0–40 min · Vallée du Lot', title: 'Cingles, vignobles & Cahors', desc: 'Marchés de producteurs, vignobles de Cahors, routes de campagne et points de vue sur les méandres de la rivière.' },
+        { image: 'images/campagne-lot.jpg', tag: '0–40 min · Vallée du Lot', title: 'Matins calmes & nature', desc: 'Le calme de la campagne lotoise dès le réveil, randonnées, baignade en rivière et déconnexion totale loin de l\'agitation.' },
+      ],
+      '1h-1h30': [
+        { image: 'images/rocamadour.jpg', tag: '1 h – 1 h 30 · Causses & Dordogne', title: 'Rocamadour & Gouffre de Padirac', desc: 'Sites emblématiques accessibles à la journée, parfaits pour enrichir les séjours de vos proches ou de vos voyageurs.' },
+        { image: 'images/sarlat.jpg', tag: '1 h – 1 h 30 · Périgord Noir', title: 'Sarlat & vallées de la Dordogne', desc: 'Châteaux, gastronomie du Sud-Ouest et villages classés à un peu plus d\'une heure de route.' },
+        { image: 'images/collonges.jpg', tag: '1 h – 1 h 30 · Corrèze', title: 'Collonges-la-Rouge & Turenne', desc: 'Escapades patrimoniales en grès rouge et marchés estivaux authentiques.' },
+      ],
+      '2h-3h': [
+        { image: 'images/toulouse.jpg', tag: '1 h 30 – 2 h · Métropole', title: 'Toulouse & aéroport international', desc: 'Accès direct aux vols Lille–Toulouse pour rejoindre votre maison du Lot facilement sur un week-end prolongé.' },
+        { image: 'images/aubrac.jpg', tag: '2 h – 3 h · Montagne', title: 'Massif Central & Aubrac', desc: 'Grands plateaux volcaniques, randonnées d\'été et ski de fond l\'hiver à portée de week-end.' },
+        { image: 'images/pyrenees.jpg', tag: '2 h 30 – 3 h · Pyrénées', title: 'Stations des Pyrénées', desc: 'Journées ski ou grands cols pyrénéens pour diversifier les plaisirs en toutes saisons.' },
+      ],
+    };
 
     function selectDistance(key) {
       document.querySelectorAll('.dist-tab').forEach((btn) => {
@@ -1289,9 +1272,12 @@ function doPost(e) {
       if (!grid) return;
       grid.innerHTML = list.map((d) =>
         '<div class="bg-white rounded-3xl border border-borderWarm overflow-hidden shadow-sm">' +
-        '<div class="h-36 bg-gradient-to-br from-[#2B3D37] to-[#1A1C19] p-4 flex flex-col justify-between text-white">' +
-        '<span class="self-start px-2.5 py-1 rounded-lg bg-black/40 text-[10px] font-semibold">' + d.tag + '</span>' +
+        '<div class="relative h-40 bg-gradient-to-br from-[#2B3D37] to-[#1A1C19] overflow-hidden">' +
+        (d.image ? '<img src="' + d.image + '" alt="' + d.title + '" class="absolute inset-0 w-full h-full object-cover" loading="lazy" />' : '') +
+        '<div class="relative z-10 h-full p-4 flex flex-col justify-between text-white bg-gradient-to-t from-black/75 via-black/25 to-transparent">' +
+        '<span class="self-start px-2.5 py-1 rounded-lg bg-black/45 text-[10px] font-semibold">' + d.tag + '</span>' +
         '<div class="font-serif text-lg font-semibold leading-snug">' + d.title + '</div>' +
+        '</div>' +
         '</div>' +
         '<div class="p-5">' +
         '<p class="text-xs sm:text-sm text-muted leading-relaxed">' + d.desc + '</p>' +
