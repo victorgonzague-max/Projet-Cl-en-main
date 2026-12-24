@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clé en main — Lille ↔ Lot &amp; Départements Voisins</title>
+
+  <!-- Polices Google Fonts : Playfair Display (titres) & Inter (corps) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Configuration sécurisée de Tailwind (évite toute erreur si le CDN charge de façon asynchrone)
+    function applyTailwindConfig() {
+      if (typeof tailwind !== 'undefined') {
+        tailwind.config = {
+          theme: {
+            extend: {
+              fontFamily: {
+                sans: ['Inter', 'system-ui', 'sans-serif'],
+                serif: ['Playfair Display', 'Georgia', 'serif'],
+              },
+              colors: {
+                cream: '#F8F5F0',
+                sand: '#EFEAE1',
+                charcoal: '#1A1C19',
+                ochre: '#A67C37',
+                ochreDark: '#876227',
+                muted: '#66635C',
+                borderWarm: '#E5DFD5',
+              },
+            },
+          },
+        };
+      }
+    }
+    applyTailwindConfig();
+    window.addEventListener('load', applyTailwindConfig);
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #F8F5F0;
+      color: #1A1C19;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .font-serif {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    /* Barre de défilement discrète pour la synthèse */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-ochre/20 selection:text-charcoal overflow-x-hidden">
+
+  <!-- =====================================================================
+       EN-TÊTE FIXE — NAVIGATION EN 3 PAGES
+  ====================================================================== -->
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-borderWarm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between gap-4">
+      <!-- Logo & Sous-titre -->
+      <a href="#concept" onclick="navigateTo('concept'); return false;" class="flex items-center gap-3 shrink-0 group">
+        <div class="w-10 h-10 rounded-xl bg-charcoal text-ochre font-serif font-bold text-base flex items-center justify-center shadow-sm group-hover:bg-ochre group-hover:text-white transition-colors">
+          CM
+        </div>
+        <div class="leading-tight">
+          <div class="font-semibold text-sm sm:text-base text-charcoal">
+            Clé en main <span class="text-ochre font-medium text-xs sm:text-sm">· Lille ↔ Lot</span>
+          </div>
+          <div class="text-[11px] text-muted hidden sm:block">Lot &amp; départements voisins • Lancement Janvier 2027</div>
+        </div>
+      </a>
+
+      <!-- Navigation Desktop en 3 pages -->
+      <nav class="hidden lg:flex items-center gap-1.5 p-1 rounded-2xl bg-sand/70 border border-borderWarm text-sm font-medium">
+        <button type="button" data-page="concept" onclick="navigateTo('concept')" class="nav-page-btn px-4 py-2 rounded-xl transition-all">
+          1. Le Concept
+        </button>
+        <button type="button" data-page="luzech" onclick="navigateTo('luzech')" class="nav-page-btn px-4 py-2 rounded-xl transition-all">
+          2. Luzech &amp; Vie sur place
+        </button>
+        <button type="button" data-page="configurateur" onclick="navigateTo('configurateur')" class="nav-page-btn px-4 py-2 rounded-xl transition-all">
+          3. Configurateur &amp; Projets
+        </button>
+      </nav>
+
+      <!-- CTA + Bouton Menu Mobile -->
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="navigateTo('configurateur')" class="hidden sm:inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-charcoal text-white text-sm font-medium hover:bg-ochre transition-colors shadow-sm">
+          Préparer mon projet
+        </button>
+        <button id="mobileMenuBtn" type="button" aria-label="Ouvrir le menu" class="lg:hidden p-2.5 rounded-xl border border-borderWarm bg-white text-charcoal hover:border-ochre transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Mobile déroulant (3 pages) -->
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-borderWarm bg-white px-4 py-4 space-y-2 shadow-lg">
+      <button type="button" data-page="concept" onclick="navigateTo('concept'); closeMobileMenu();" class="mobile-page-btn w-full text-left block px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
+        1. Le Concept (Offre &amp; Méthode)
+      </button>
+      <button type="button" data-page="luzech" onclick="navigateTo('luzech'); closeMobileMenu();" class="mobile-page-btn w-full text-left block px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
+        2. Luzech &amp; Vie sur place
+      </button>
+      <button type="button" data-page="configurateur" onclick="navigateTo('configurateur'); closeMobileMenu();" class="mobile-page-btn w-full text-left block px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
+        3. Configurateur &amp; Projets
+      </button>
+      <button type="button" onclick="openBookingModal(); closeMobileMenu();" class="w-full block mt-2 text-center px-4 py-3 rounded-xl bg-charcoal text-white text-sm font-medium">
+        Initier un projet
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================================================================
+         PAGE 1 : LE CONCEPT (HERO + SERVICES + MÉTHODE EN 4 ÉTAPES)
+    ==================================================================== -->
+    <div id="page-concept" class="page-view fade-in">
+      <!-- 1. SECTION HERO -->
+      <section class="py-12 sm:py-16 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <!-- Colonne Texte -->
+            <div class="lg:col-span-7">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sand border border-borderWarm text-xs font-medium text-charcoal mb-6">
+                <span class="w-2 h-2 rounded-full bg-ochre"></span>
+                Lancement Janvier 2027 · Liaison Lille ↔ Lot &amp; départements voisins
+              </div>
+
+              <h1 class="font-serif text-4xl sm:text-5xl lg:text-[54px] font-bold leading-[1.12] tracking-tight text-charcoal">
+                Votre projet immobilier &amp; de vie dans le Lot, piloté de A à Z depuis Lille.
+              </h1>
+
+              <p class="mt-6 text-base sm:text-lg text-muted leading-relaxed max-w-2xl">
+                <strong class="text-charcoal font-semibold">Clé en main</strong> accompagne les porteurs de projet qui souhaitent investir, rénover et faire vivre une maison ou une grange dans le Lot et les départements voisins sans subir la distance. De la définition du cahier des charges sur-mesure jusqu'à l'intendance ou l'exploitation locative au quotidien, nous assurons le lien concret sur le terrain.
+              </p>
+
+              <!-- 3 Badges de réassurance -->
+              <div class="grid sm:grid-cols-3 gap-3.5 mt-8">
+                <div class="bg-white rounded-2xl p-4 border border-borderWarm shadow-sm">
+                  <div class="text-[10px] font-semibold uppercase tracking-wider text-ochre">Exécution travaux</div>
+                  <div class="font-semibold text-charcoal mt-1">Réalisation Pop art</div>
+                  <div class="text-xs text-muted mt-0.5">Savoir-faire pierre &amp; finitions</div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-borderWarm shadow-sm">
+                  <div class="text-[10px] font-semibold uppercase tracking-wider text-ochre">Sécurité chantier</div>
+                  <div class="font-semibold text-charcoal mt-1">Garanties GTMO</div>
+                  <div class="text-xs text-muted mt-0.5">Décennale, travaux &amp; AMO</div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-borderWarm shadow-sm">
+                  <div class="text-[10px] font-semibold uppercase tracking-wider text-ochre">Gestion locative</div>
+                  <div class="font-semibold text-charcoal mt-1">Sans carte T</div>
+                  <div class="text-xs text-muted mt-0.5">Versements directs propriétaire</div>
+                </div>
+              </div>
+
+              <!-- Boutons CTA -->
+              <div class="flex flex-wrap items-center gap-3 mt-8">
+                <a href="#services" class="px-6 py-3.5 rounded-xl bg-charcoal text-white text-sm font-semibold hover:bg-ochre transition-colors shadow-sm">
+                  Découvrir nos services
+                </a>
+                <button type="button" onclick="navigateTo('configurateur')" class="px-6 py-3.5 rounded-xl bg-white border border-borderWarm text-charcoal text-sm font-semibold hover:border-ochre hover:text-ochreDark transition-colors">
+                  Personnaliser mon cahier des charges
+                </button>
+              </div>
+            </div>
+
+            <!-- Colonne Visuel Avant / Après Luzech -->
+            <div class="lg:col-span-5">
+              <div class="bg-white rounded-3xl p-4 sm:p-5 border border-borderWarm shadow-md">
+                <div class="flex flex-wrap items-center gap-2 mb-4">
+                  <button type="button" id="heroBtnAfter" onclick="setHeroPreview('after')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-charcoal text-white transition-all">
+                    Ce qu'on peut réaliser (Luzech)
+                  </button>
+                  <button type="button" id="heroBtnBefore" onclick="setHeroPreview('before')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-sand text-charcoal hover:bg-borderWarm transition-all">
+                    Point de départ (Pierre brute)
+                  </button>
+                </div>
+
+                <!-- Zone d'aperçu dynamique -->
+                <div id="heroPreviewBox" class="relative rounded-2xl overflow-hidden bg-charcoal aspect-[4/3] flex flex-col justify-end">
+                  <!-- Injecté par JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. SERVICES OPÉRATIONNELS & CONCIERGERIE -->
+      <section id="services" class="py-14 sm:py-20 bg-white/60 border-t border-borderWarm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="max-w-2xl">
+            <div class="text-xs font-semibold uppercase tracking-widest text-ochre">Services opérationnels &amp; conciergerie</div>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal mt-2">
+              Trois modes de service selon votre projet de vie
+            </h2>
+            <p class="text-muted mt-3">
+              Choisissez l'onglet correspondant à l'usage souhaité pour découvrir concrètement comment Clé en main gère votre bien au fil de l'année.
+            </p>
+          </div>
+
+          <!-- Onglets des 3 modes -->
+          <div class="flex flex-wrap gap-2.5 mt-8">
+            <button type="button" data-service="secondaire" onclick="selectService('secondaire')" class="service-tab px-5 py-3 rounded-2xl text-sm font-semibold transition-all">
+              Résidence secondaire
+            </button>
+            <button type="button" data-service="saisonniere" onclick="selectService('saisonniere')" class="service-tab px-5 py-3 rounded-2xl text-sm font-semibold transition-all">
+              Location saisonnière
+            </button>
+            <button type="button" data-service="hybride" onclick="selectService('hybride')" class="service-tab px-5 py-3 rounded-2xl text-sm font-semibold transition-all">
+              Formule hybride (4 mois / 120 jours min.)
+            </button>
+          </div>
+
+          <!-- Contenu de l'onglet actif -->
+          <div id="serviceDetailPanel" class="mt-6 bg-white rounded-3xl p-6 sm:p-8 border border-borderWarm shadow-sm fade-in">
+            <!-- Injecté par JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. MÉTHODE CLÉ EN MAIN EN 4 ÉTAPES -->
+      <section id="methode" class="py-14 sm:py-20 border-t border-borderWarm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="max-w-2xl">
+            <div class="text-xs font-semibold uppercase tracking-widest text-ochre">Méthode clé en main</div>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal mt-2">
+              Déroulement du projet en 4 étapes
+            </h2>
+            <p class="text-muted mt-3">
+              De la définition de vos besoins jusqu'à la vie quotidienne sur place, chaque étape suit un cadre clair et rassurant.
+            </p>
+          </div>
+
+          <!-- Barre des 4 étapes -->
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-8">
+            <button type="button" data-step="0" onclick="selectStep(0)" class="step-tab text-left p-4 rounded-2xl border transition-all">
+              <div class="text-[11px] font-semibold uppercase tracking-wider opacity-75">Étape 01</div>
+              <div class="font-semibold text-sm mt-1">Cadrage &amp; cahier des charges</div>
+            </button>
+            <button type="button" data-step="1" onclick="selectStep(1)" class="step-tab text-left p-4 rounded-2xl border transition-all">
+              <div class="text-[11px] font-semibold uppercase tracking-wider opacity-75">Étape 02</div>
+              <div class="font-semibold text-sm mt-1">Exécution Pop art &amp; GTMO</div>
+            </button>
+            <button type="button" data-step="2" onclick="selectStep(2)" class="step-tab text-left p-4 rounded-2xl border transition-all">
+              <div class="text-[11px] font-semibold uppercase tracking-wider opacity-75">Étape 03</div>
+              <div class="font-semibold text-sm mt-1">Remise des clés &amp; mise en forme</div>
+            </button>
+            <button type="button" data-step="3" onclick="selectStep(3)" class="step-tab text-left p-4 rounded-2xl border transition-all">
+              <div class="text-[11px] font-semibold uppercase tracking-wider opacity-75">Étape 04</div>
+              <div class="font-semibold text-sm mt-1">Vie du bien &amp; services continus</div>
+            </button>
+          </div>
+
+          <!-- Panneau de l'étape active -->
+          <div id="stepDetailPanel" class="mt-6 bg-white rounded-3xl p-6 sm:p-8 border border-borderWarm shadow-sm fade-in">
+            <!-- Injecté par JS -->
+          </div>
+
+          <!-- Bandeau de transition vers les pages suivantes -->
+          <div class="mt-12 p-6 sm:p-8 rounded-3xl bg-charcoal text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-widest text-ochre">Étape suivante</div>
+              <h3 class="font-serif text-2xl font-semibold mt-1">Découvrez le chantier témoin de Luzech et la vie sur place</h3>
+            </div>
+            <div class="flex flex-wrap gap-3 shrink-0">
+              <button type="button" onclick="navigateTo('luzech')" class="px-5 py-3 rounded-xl bg-ochre hover:bg-ochreDark text-white text-sm font-semibold transition-colors">
+                Voir Luzech &amp; alentours →
+              </button>
+              <button type="button" onclick="navigateTo('configurateur')" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-sm font-medium transition-colors">
+                Ouvrir le configurateur
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div><!-- /#page-concept -->
+
+    <!-- ===================================================================
+         PAGE 2 : LUZECH & VIE SUR PLACE
+    ==================================================================== -->
+    <div id="page-luzech" class="page-view hidden fade-in">
+      <!-- 4. PROJET TÉMOIN — GRANGE À LUZECH -->
+      <section id="luzech" class="py-12 sm:py-16 lg:py-20 bg-white/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <span class="px-3 py-1 rounded-full bg-charcoal text-white text-xs font-semibold">Projet témoin · Luzech (Lot)</span>
+            <span class="px-3 py-1 rounded-full bg-sand border border-borderWarm text-charcoal text-xs font-medium">Réalisation : Pop art</span>
+            <span class="px-3 py-1 rounded-full bg-sand border border-borderWarm text-charcoal text-xs font-medium">Garanties : GTMO</span>
+          </div>
+
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal max-w-3xl">
+            Ce qu'il est possible de faire : réhabilitation d'une grange à Luzech
+          </h2>
+          <p class="text-muted mt-3 max-w-3xl">
+            Cette galerie témoin illustre concrètement le passage d'un bâti brut à des volumes rénovés et soignés (travertin posé, murs en pierre conservés, placo enduit), sans afficher de prix générique au m² afin de s'adapter à chaque projet réel.
+          </p>
+
+          <!-- 4 repères clés -->
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mt-8">
+            <div class="bg-white rounded-2xl p-4 border border-borderWarm">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-muted">Repère de chantier</div>
+              <div class="font-semibold text-charcoal mt-1">Grange à Luzech</div>
+              <div class="text-xs text-muted mt-0.5">Illustration concrète sur ~100 m²</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-borderWarm">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-muted">Finitions visibles</div>
+              <div class="font-semibold text-charcoal mt-1">Travertin &amp; Pierre</div>
+              <div class="text-xs text-muted mt-0.5">Sol travertin posé &amp; mur pierre</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-borderWarm">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-muted">Entreprise travaux</div>
+              <div class="font-semibold text-charcoal mt-1">Pop art</div>
+              <div class="text-xs text-muted mt-0.5">Réalisation des travaux du projet témoin</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-borderWarm">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-muted">Cadre &amp; garanties</div>
+              <div class="font-semibold text-charcoal mt-1">GTMO</div>
+              <div class="text-xs text-muted mt-0.5">Garanties travaux, décennale &amp; AMO</div>
+            </div>
+          </div>
+
+          <!-- Filtres galerie -->
+          <div class="flex flex-wrap gap-2 mt-8">
+            <button type="button" data-filter="all" onclick="filterGallery('all')" class="gallery-filter px-4 py-2 rounded-xl text-xs font-semibold transition-all">
+              Toutes (8)
+            </button>
+            <button type="button" data-filter="before" onclick="filterGallery('before')" class="gallery-filter px-4 py-2 rounded-xl text-xs font-semibold transition-all">
+              Avant &amp; structure (4)
+            </button>
+            <button type="button" data-filter="after" onclick="filterGallery('after')" class="gallery-filter px-4 py-2 rounded-xl text-xs font-semibold transition-all">
+              En cours &amp; travertin (4)
+            </button>
+          </div>
+
+          <!-- Grille galerie -->
+          <div id="galleryGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-6">
+            <!-- Injecté par JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. VIE SUR PLACE & ALENTOURS (0–3 H) -->
+      <section id="vie-sur-place" class="py-14 sm:py-20 border-t border-borderWarm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="max-w-2xl">
+            <div class="text-xs font-semibold uppercase tracking-widest text-ochre">Vie sur place &amp; alentours</div>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal mt-2">
+              Ce qu'on vit sur place et ce qu'on découvre autour (0–3 h)
+            </h2>
+            <p class="text-muted mt-3">
+              Le cadre de vie concret autour de la vallée du Lot et les escapades accessibles à 1 h – 1 h 30 ou 2 h – 3 h pour vous, votre famille ou vos hôtes.
+            </p>
+          </div>
+
+          <!-- Onglets distances -->
+          <div class="grid sm:grid-cols-3 gap-3 mt-8">
+            <button type="button" data-dist="0-40" onclick="selectDistance('0-40')" class="dist-tab text-left p-4 rounded-2xl border transition-all">
+              <div class="text-[11px] font-semibold uppercase tracking-wider opacity-75">0–40 min</div>
+              <div class="font-semibold text-sm mt-1">Vallée du Lot &amp; Cahors</div>
+            </button>
+            <button type="button" data-dist="1h-1h30" onclick="selectDistance('1h-1h30')" class="dist-tab text-left p-4 rounded-2xl border transition-all">
+              <div class="text-[11px] font-semibold uppercase tracking-wider opacity-75">1 h – 1 h 30</div>
+              <div class="font-semibold text-sm mt-1">Grands Causses, Dordogne &amp; Corrèze</div>
+            </button>
+            <button type="button" data-dist="2h-3h" onclick="selectDistance('2h-3h')" class="dist-tab text-left p-4 rounded-2xl border transition-all">
+              <div class="text-[11px] font-semibold uppercase tracking-wider opacity-75">2 h – 3 h</div>
+              <div class="font-semibold text-sm mt-1">Massif Central, Toulouse &amp; Pyrénées</div>
+            </button>
+          </div>
+
+          <!-- Cartes de destinations -->
+          <div id="distanceGrid" class="grid md:grid-cols-3 gap-5 mt-6 fade-in">
+            <!-- Injecté par JS -->
+          </div>
+
+          <!-- Bandeau de transition vers le configurateur -->
+          <div class="mt-12 p-6 sm:p-8 rounded-3xl bg-charcoal text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-widest text-ochre">Passez au concret</div>
+              <h3 class="font-serif text-2xl font-semibold mt-1">Composez votre cahier des charges sur-mesure</h3>
+            </div>
+            <div class="flex flex-wrap gap-3 shrink-0">
+              <button type="button" onclick="navigateTo('configurateur')" class="px-5 py-3 rounded-xl bg-ochre hover:bg-ochreDark text-white text-sm font-semibold transition-colors">
+                Accéder au configurateur →
+              </button>
+              <button type="button" onclick="navigateTo('concept')" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-sm font-medium transition-colors">
+                ← Retour au concept
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div><!-- /#page-luzech -->
+
+    <!-- ===================================================================
+         PAGE 3 : CONFIGURATEUR & PROJETS ENREGISTRÉS (GOOGLE SHEETS)
+    ==================================================================== -->
+    <div id="page-configurateur" class="page-view hidden fade-in">
+      <section id="configurateur" class="py-12 sm:py-16 lg:py-20 bg-white/60 min-h-[75vh]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+          <!-- En-tête du configurateur -->
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-widest text-ochre">Personnalisation complète • Suivi Google Sheets</div>
+              <h2 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal mt-2">
+                Configurateur de cahier des charges sur-mesure
+              </h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button type="button" onclick="resetConfig()" class="px-4 py-2.5 rounded-xl bg-white border border-borderWarm text-xs font-semibold text-charcoal hover:border-ochre transition-colors">
+                Réinitialiser la sélection type
+              </button>
+              <button type="button" onclick="openSheetsConfigModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sand border border-borderWarm text-xs font-semibold text-charcoal hover:border-ochre transition-colors">
+                <svg class="w-4 h-4 text-ochre" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                Configurer Google Sheets
+              </button>
+            </div>
+          </div>
+
+          <!-- Barre de gestion des projets enregistrés (Liste déroulante) -->
+          <div class="mt-6 bg-white rounded-2xl p-4 sm:p-5 border border-borderWarm shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex-1">
+              <label for="projectSelect" class="block text-xs font-semibold uppercase tracking-wider text-ochre mb-1.5">
+                Retrouver un projet enregistré
+              </label>
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <select id="projectSelect" onchange="loadSelectedProject(this.value)" class="flex-1 rounded-xl border border-borderWarm bg-cream/60 px-3.5 py-2.5 text-sm font-medium text-charcoal focus:outline-none focus:border-ochre">
+                  <option value="">— Nouveau projet (configuration libre) —</option>
+                </select>
+                <button type="button" onclick="loadProjects(true)" class="px-4 py-2.5 rounded-xl bg-sand hover:bg-borderWarm text-xs font-semibold text-charcoal transition-colors shrink-0">
+                  Actualiser la liste
+                </button>
+              </div>
+            </div>
+            <div class="md:text-right">
+              <div id="syncStatusBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-sand text-muted">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                Mode local (démo)
+              </div>
+              <div id="loadedProjectMeta" class="text-[11px] text-muted mt-1 hidden"></div>
+            </div>
+          </div>
+
+          <!-- Avertissement sur-mesure -->
+          <div class="mt-5 p-4 sm:p-5 rounded-2xl bg-cream border border-borderWarm flex items-start gap-3.5">
+            <div class="w-9 h-9 rounded-xl bg-sand flex items-center justify-center text-ochre shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8" />
+              </svg>
+            </div>
+            <div class="text-xs sm:text-sm text-muted leading-relaxed">
+              <strong class="text-charcoal">Aucun prix unitaire ni tarif au m² affiché : chaque bâtisse ancienne est chiffrée sur-mesure après étude.</strong>
+              Dans le Lot et les départements voisins, chaque maison ou grange en pierre possède ses propres contraintes (accès chantier, état de la charpente, maçonnerie, réseaux). Cet outil vous permet de composer votre cahier des charges personnalisé afin d'établir un chiffrage précis après visite technique.
+            </div>
+          </div>
+
+          <!-- Grille principale Configurateur + Synthèse en direct -->
+          <div class="grid lg:grid-cols-12 gap-6 mt-6 items-start">
+
+            <!-- COLONNE GAUCHE : PARAMÈTRES (7 colonnes) -->
+            <div class="lg:col-span-7 space-y-5">
+
+              <!-- Surface & Niveau de finition -->
+              <div class="bg-white rounded-3xl p-5 sm:p-6 border border-borderWarm shadow-sm">
+                <div class="grid sm:grid-cols-2 gap-6">
+                  <!-- Surface -->
+                  <div>
+                    <label for="surfaceInput" class="block text-xs font-semibold uppercase tracking-wider text-muted">Surface habitable envisagée</label>
+                    <div class="flex items-center gap-2 mt-2.5">
+                      <input id="surfaceInput" type="number" min="30" max="450" value="100" oninput="onSurfaceChange(this.value)" class="w-28 rounded-xl border border-borderWarm px-3.5 py-2.5 text-base font-semibold text-charcoal focus:outline-none focus:border-ochre" />
+                      <span class="text-sm font-medium text-muted">m²</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 mt-3">
+                      <button type="button" onclick="setSurface(70)" class="surface-preset px-3 py-1.5 rounded-lg text-xs font-semibold border border-borderWarm hover:border-ochre transition-colors" data-surface="70">70 m²</button>
+                      <button type="button" onclick="setSurface(100)" class="surface-preset px-3 py-1.5 rounded-lg text-xs font-semibold border border-borderWarm hover:border-ochre transition-colors" data-surface="100">100 m²</button>
+                      <button type="button" onclick="setSurface(140)" class="surface-preset px-3 py-1.5 rounded-lg text-xs font-semibold border border-borderWarm hover:border-ochre transition-colors" data-surface="140">140 m²</button>
+                      <button type="button" onclick="setSurface(180)" class="surface-preset px-3 py-1.5 rounded-lg text-xs font-semibold border border-borderWarm hover:border-ochre transition-colors" data-surface="180">180 m²</button>
+                    </div>
+                  </div>
+
+                  <!-- Niveau de finition -->
+                  <div>
+                    <div class="text-xs font-semibold uppercase tracking-wider text-muted">Niveau de finition souhaité</div>
+                    <div class="grid grid-cols-3 gap-2 mt-2.5">
+                      <button type="button" data-finish="Essentiel" onclick="setFinish('Essentiel')" class="finish-btn py-2.5 px-2 rounded-xl text-xs font-semibold border transition-all">Essentiel</button>
+                      <button type="button" data-finish="Confort" onclick="setFinish('Confort')" class="finish-btn py-2.5 px-2 rounded-xl text-xs font-semibold border transition-all">Confort</button>
+                      <button type="button" data-finish="Signature" onclick="setFinish('Signature')" class="finish-btn py-2.5 px-2 rounded-xl text-xs font-semibold border transition-all">Signature</button>
+                    </div>
+                    <p id="finishDescription" class="text-xs text-muted mt-2.5 leading-relaxed"></p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mode d'usage & service -->
+              <div class="bg-white rounded-3xl p-5 sm:p-6 border border-borderWarm shadow-sm">
+                <div class="text-xs font-semibold uppercase tracking-wider text-muted mb-3">Mode d'usage &amp; service envisagé</div>
+                <div class="grid sm:grid-cols-3 gap-3">
+                  <button type="button" data-usage="Résidence secondaire" onclick="setUsage('Résidence secondaire')" class="usage-btn text-left p-4 rounded-2xl border transition-all">
+                    <div class="font-semibold text-sm">Résidence secondaire</div>
+                    <div class="text-[11px] opacity-80 mt-1">Ouverture/fermeture, chauffe, piscine, tonte, ménage.</div>
+                  </button>
+                  <button type="button" data-usage="Location saisonnière" onclick="setUsage('Location saisonnière')" class="usage-btn text-left p-4 rounded-2xl border transition-all">
+                    <div class="font-semibold text-sm">Location saisonnière</div>
+                    <div class="text-[11px] opacity-80 mt-1">Airbnb/Booking • Versements directs sans carte T.</div>
+                  </button>
+                  <button type="button" data-usage="Formule hybride (4 mois / 120 jours min.)" onclick="setUsage('Formule hybride (4 mois / 120 jours min.)')" class="usage-btn text-left p-4 rounded-2xl border transition-all">
+                    <div class="font-semibold text-sm">Formule hybride</div>
+                    <div class="text-[11px] opacity-80 mt-1">Base 4 mois (120 jours) min. + séjours personnels.</div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Variantes de finition & équipements -->
+              <div class="bg-white rounded-3xl p-5 sm:p-6 border border-borderWarm shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                  <div class="text-xs font-semibold uppercase tracking-wider text-muted">Variantes de finition &amp; équipements</div>
+                  <span class="text-[11px] text-ochre font-medium">4 postes clés</span>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="varFloor" class="block text-xs font-semibold text-charcoal mb-1.5">Revêtement de sol principal</label>
+                    <select id="varFloor" onchange="updateSummary()" class="w-full rounded-xl border border-borderWarm bg-cream/50 px-3 py-2.5 text-sm text-charcoal focus:outline-none focus:border-ochre">
+                      <option value="Travertin pierre naturelle (repère Luzech)">Travertin pierre naturelle (repère Luzech)</option>
+                      <option value="Parquet chêne massif ou contrecollé">Parquet chêne massif ou contrecollé</option>
+                      <option value="Carrelage grès cérame grand format">Carrelage grès cérame grand format</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="varHeating" class="block text-xs font-semibold text-charcoal mb-1.5">Moyen de chauffage</label>
+                    <select id="varHeating" onchange="updateSummary()" class="w-full rounded-xl border border-borderWarm bg-cream/50 px-3 py-2.5 text-sm text-charcoal focus:outline-none focus:border-ochre">
+                      <option value="Poêle à bois + radiateurs inertie">Poêle à bois + radiateurs inertie</option>
+                      <option value="Pompe à chaleur air/air réversible">Pompe à chaleur air/air réversible</option>
+                      <option value="Pompe à chaleur air/eau + plancher chauffant">Pompe à chaleur air/eau + plancher chauffant</option>
+                      <option value="Poêle à granulés programmable">Poêle à granulés programmable</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="varKitchen" class="block text-xs font-semibold text-charcoal mb-1.5">Cuisine &amp; aménagement intérieur</label>
+                    <select id="varKitchen" onchange="updateSummary()" class="w-full rounded-xl border border-borderWarm bg-cream/50 px-3 py-2.5 text-sm text-charcoal focus:outline-none focus:border-ochre">
+                      <option value="Cuisine sur-mesure &amp; rangements intégrés">Cuisine sur-mesure &amp; rangements intégrés</option>
+                      <option value="Cuisine équipée gamme Confort">Cuisine équipée gamme Confort</option>
+                      <option value="Pack mobilier &amp; décoration clé en main">Pack mobilier &amp; décoration clé en main</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="varExterior" class="block text-xs font-semibold text-charcoal mb-1.5">Extérieurs &amp; piscine</label>
+                    <select id="varExterior" onchange="updateSummary()" class="w-full rounded-xl border border-borderWarm bg-cream/50 px-3 py-2.5 text-sm text-charcoal focus:outline-none focus:border-ochre">
+                      <option value="Terrasse pierre/bois &amp; aménagement abords">Terrasse pierre/bois &amp; aménagement abords</option>
+                      <option value="Création piscine / bassin de nage + plage">Création piscine / bassin de nage + plage</option>
+                      <option value="Rénovation piscine existante + clôture">Rénovation piscine existante + clôture</option>
+                      <option value="Entretien paysager simple uniquement">Entretien paysager simple uniquement</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Postes travaux à inclure -->
+              <div class="bg-white rounded-3xl p-5 sm:p-6 border border-borderWarm shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                  <div class="text-xs font-semibold uppercase tracking-wider text-muted">Postes travaux retenus</div>
+                  <span id="postesCounterBadge" class="text-xs font-semibold text-ochre"></span>
+                </div>
+                <div id="postesCheckboxes" class="grid sm:grid-cols-2 gap-2.5">
+                  <!-- Injecté par JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- COLONNE DROITE : SYNTHÈSE EN DIRECT STICKY (5 colonnes) -->
+            <div class="lg:col-span-5 lg:sticky lg:top-24">
+              <div class="bg-charcoal text-white rounded-3xl p-6 sm:p-7 shadow-xl border border-white/10">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <div class="text-[11px] font-semibold uppercase tracking-widest text-ochre">Synthèse en direct</div>
+                    <h3 class="font-serif text-2xl font-bold mt-1">Votre cahier des charges</h3>
+                  </div>
+                  <span id="sumSurfaceBadge" class="px-3 py-1 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold text-ochre shrink-0">
+                    100 m²
+                  </span>
+                </div>
+
+                <!-- Résumé Niveau & Usage -->
+                <div class="grid grid-cols-2 gap-3 mt-5">
+                  <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5">
+                    <div class="text-[10px] uppercase tracking-wider text-white/60">Niveau de finition</div>
+                    <div id="sumFinish" class="font-semibold text-sm mt-1">Confort</div>
+                  </div>
+                  <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5">
+                    <div class="text-[10px] uppercase tracking-wider text-white/60">Mode de service</div>
+                    <div id="sumUsage" class="font-semibold text-xs text-ochre mt-1 leading-snug">Formule hybride</div>
+                  </div>
+                </div>
+
+                <!-- Variantes sélectionnées -->
+                <div class="mt-5 pt-5 border-t border-white/10">
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-white/60 mb-2.5">Variantes sélectionnées</div>
+                  <ul id="sumVariantsList" class="space-y-1.5 text-xs text-white/85">
+                    <!-- Injecté par JS -->
+                  </ul>
+                </div>
+
+                <!-- Postes retenus -->
+                <div class="mt-5 pt-5 border-t border-white/10">
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-white/60">Postes retenus</div>
+                    <span id="sumPostesCount" class="text-[11px] text-ochre font-semibold"></span>
+                  </div>
+                  <div id="sumPostesList" class="max-h-40 overflow-y-auto custom-scroll space-y-1 text-xs text-white/80 pr-1">
+                    <!-- Injecté par JS -->
+                  </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="mt-6 pt-5 border-t border-white/10 space-y-2.5">
+                  <button type="button" onclick="openBookingModal()" class="w-full py-3.5 px-4 rounded-xl bg-ochre hover:bg-ochreDark text-white text-sm font-semibold transition-colors shadow-sm">
+                    Initier &amp; enregistrer ce projet
+                  </button>
+                  <button type="button" onclick="copySummaryToClipboard()" class="w-full py-3 px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-semibold transition-colors">
+                    Copier la synthèse texte
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div><!-- /#page-configurateur -->
+  </main>
+
+  <!-- =====================================================================
+       PIED DE PAGE
+  ====================================================================== -->
+  <footer class="border-t border-borderWarm bg-white py-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
+      <div>
+        <strong class="text-charcoal">Clé en main · Lille ↔ Lot</strong> — Rénovation, AMO &amp; Conciergerie (Lot &amp; départements voisins).
+      </div>
+      <div class="flex items-center gap-4">
+        <button type="button" onclick="navigateTo('concept')" class="hover:text-charcoal transition-colors">Le Concept</button>
+        <button type="button" onclick="navigateTo('luzech')" class="hover:text-charcoal transition-colors">Luzech</button>
+        <button type="button" onclick="navigateTo('configurateur')" class="hover:text-charcoal transition-colors">Configurateur</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       MODALE 1 : LIGHTBOX GALERIE LUZECH
+  ====================================================================== -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-charcoal/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeLightbox()">
+    <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl fade-in">
+      <div id="lightboxVisual" class="aspect-[16/10] bg-charcoal relative"></div>
+      <div class="p-6 flex items-start justify-between gap-4">
+        <div>
+          <span id="lightboxBadge" class="inline-block px-2.5 py-1 rounded-lg bg-sand text-[11px] font-semibold text-ochreDark mb-2"></span>
+          <h3 id="lightboxTitle" class="font-serif text-2xl font-bold text-charcoal"></h3>
+          <p id="lightboxDesc" class="text-sm text-muted mt-1.5"></p>
+        </div>
+        <button type="button" onclick="closeLightbox()" class="p-2 rounded-xl bg-sand hover:bg-borderWarm text-charcoal shrink-0" aria-label="Fermer">
+          ✕
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODALE 2 : INITIER & ENREGISTRER UN PROJET (SPREADSHEET)
+  ====================================================================== -->
+  <div id="bookingModal" class="hidden fixed inset-0 z-50 bg-charcoal/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeBookingModal()">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl fade-in max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-ochre">Enregistrement projet</div>
+          <h3 class="font-serif text-2xl font-bold text-charcoal mt-1">Initier ce projet</h3>
+          <p class="text-xs text-muted mt-1">Les paramètres du configurateur seront enregistrés et accessibles dans la liste déroulante.</p>
+        </div>
+        <button type="button" onclick="closeBookingModal()" class="p-2 rounded-xl bg-sand hover:bg-borderWarm text-charcoal" aria-label="Fermer">✕</button>
+      </div>
+
+      <form id="projectForm" onsubmit="handleProjectSubmit(event)" class="mt-5 space-y-4">
+        <div>
+          <label for="projName" class="block text-xs font-semibold text-charcoal mb-1">Nom du projet *</label>
+          <input id="projName" type="text" required placeholder="Ex : Grange Luzech — Famille Martin" class="w-full rounded-xl border border-borderWarm px-3.5 py-2.5 text-sm focus:outline-none focus:border-ochre" />
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label for="clientName" class="block text-xs font-semibold text-charcoal mb-1">Nom &amp; Prénom *</label>
+            <input id="clientName" type="text" required placeholder="Jean Dupont" class="w-full rounded-xl border border-borderWarm px-3.5 py-2.5 text-sm focus:outline-none focus:border-ochre" />
+          </div>
+          <div>
+            <label for="clientPhone" class="block text-xs font-semibold text-charcoal mb-1">Téléphone</label>
+            <input id="clientPhone" type="tel" placeholder="06 00 00 00 00" class="w-full rounded-xl border border-borderWarm px-3.5 py-2.5 text-sm focus:outline-none focus:border-ochre" />
+          </div>
+        </div>
+        <div>
+          <label for="clientEmail" class="block text-xs font-semibold text-charcoal mb-1">Email *</label>
+          <input id="clientEmail" type="email" required placeholder="jean.dupont@email.fr" class="w-full rounded-xl border border-borderWarm px-3.5 py-2.5 text-sm focus:outline-none focus:border-ochre" />
+        </div>
+        <div>
+          <label for="projectNotes" class="block text-xs font-semibold text-charcoal mb-1">Précisions / Secteur souhaité / Budget indicatif</label>
+          <textarea id="projectNotes" rows="3" placeholder="Ex : Recherche autour de Cahors ou Luzech, objectif été 2027..." class="w-full rounded-xl border border-borderWarm px-3.5 py-2.5 text-sm focus:outline-none focus:border-ochre"></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeBookingModal()" class="px-4 py-2.5 rounded-xl bg-sand text-xs font-semibold text-charcoal hover:bg-borderWarm transition-colors">
+            Annuler
+          </button>
+          <button id="submitProjectBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-charcoal hover:bg-ochre text-white text-xs font-semibold transition-colors">
+            Enregistrer le projet
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODALE 3 : CONFIGURATION GOOGLE SHEETS (APPS SCRIPT)
+  ====================================================================== -->
+  <div id="sheetsModal" class="hidden fixed inset-0 z-50 bg-charcoal/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeSheetsConfigModal()">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl fade-in max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-ochre">Connexion Spreadsheet</div>
+          <h3 class="font-serif text-2xl font-bold text-charcoal mt-1">Synchroniser avec Google Sheets</h3>
+        </div>
+        <button type="button" onclick="closeSheetsConfigModal()" class="p-2 rounded-xl bg-sand hover:bg-borderWarm text-charcoal" aria-label="Fermer">✕</button>
+      </div>
+
+      <div class="mt-4 space-y-4 text-xs sm:text-sm text-muted">
+        <div>
+          <label for="sheetsUrlInput" class="block text-xs font-semibold text-charcoal mb-1.5">URL de déploiement Google Apps Script (Web App)</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="sheetsUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 rounded-xl border border-borderWarm px-3.5 py-2.5 text-sm text-charcoal focus:outline-none focus:border-ochre" />
+            <button type="button" onclick="saveSheetsUrl()" class="px-4 py-2.5 rounded-xl bg-charcoal hover:bg-ochre text-white text-xs font-semibold transition-colors shrink-0">
+              Enregistrer l'URL
+            </button>
+          </div>
+          <p class="text-[11px] text-muted mt-1.5">Laissez vide pour fonctionner en mode local. Pour fixer l'URL sur GitHub Pages pour tous les visiteurs, collez-la aussi dans la constante <code>GOOGLE_SCRIPT_URL</code> du fichier <code>index.html</code>.</p>
+        </div>
+
+        <div class="bg-cream rounded-2xl p-4 border border-borderWarm">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="font-semibold text-charcoal text-xs">Script Google Apps Script prêt à copier (Extensions → Apps Script)</span>
+            <button type="button" onclick="copyAppsScriptCode()" class="px-3 py-1.5 rounded-lg bg-white border border-borderWarm hover:border-ochre text-[11px] font-semibold text-charcoal">
+              Copier le script
+            </button>
+          </div>
+          <pre id="appsScriptSnippet" class="text-[11px] bg-charcoal text-white/90 rounded-xl p-3.5 overflow-x-auto leading-relaxed">function doGet() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var rows = sheet.getDataRange().getValues();
+  if (rows.length &lt;= 1) {
+    return ContentService.createTextOutput(JSON.stringify([])).setMimeType(ContentService.MimeType.JSON);
+  }
+  var headers = rows[0];
+  var data = rows.slice(1).map(function(row) {
+    var obj = {};
+    headers.forEach(function(h, i) { obj[h] = row[i]; });
+    return obj;
+  });
+  return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var body = JSON.parse(e.postData.contents);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['id', 'date', 'projectName', 'clientName', 'clientEmail', 'clientPhone', 'surface', 'finish', 'usage', 'floor', 'heating', 'kitchen', 'exterior', 'postes', 'notes']);
+  }
+  sheet.appendRow([
+    body.id, body.date, body.projectName, body.clientName, body.clientEmail,
+    body.clientPhone, body.surface, body.finish, body.usage, body.floor,
+    body.heating, body.kitchen, body.exterior, JSON.stringify(body.postes || []), body.notes
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', id: body.id })).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+          <p class="text-[11px] text-muted mt-2">
+            Ensuite : cliquez sur <strong>Déployer → Nouveau déploiement → Application Web</strong>, exécuter en tant que <em>Moi</em>, accès autorisé à <em>Tout le monde</em>, puis copiez l'URL générée ci-dessus.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION TOAST DISCRÈTE -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl bg-charcoal text-white text-xs sm:text-sm font-medium shadow-xl border border-white/15 fade-in"></div>
+
+  <!-- =====================================================================
+       SCRIPT JAVASCRIPT COMPLET
+  ====================================================================== -->
+  <script>
+    // =====================================================================
+    // CONFIGURATION GOOGLE SHEETS (Collez ici votre URL /exec pour GitHub)
+    // =====================================================================
+    const GOOGLE_SCRIPT_URL = '';
+
+    // =====================================================================
+    // STOCKAGE SÉCURISÉ (Évite les erreurs SecurityError en iFrame)
+    // =====================================================================
+    const memoryStorage = {};
+    function safeGetItem(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (e) {
+        return memoryStorage[key] || null;
+      }
+    }
+    function safeSetItem(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch (e) {
+        memoryStorage[key] = value;
+      }
+    }
+
+    // =====================================================================
+    // NOTIFICATION TOAST
+    // =====================================================================
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 3200);
+    }
+
+    // =====================================================================
+    // COPIE PRESSE-PAPIER FIABLE (Compatible iFrame)
+    // =====================================================================
+    function copyTextFallback(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('Impossible de copier automatiquement.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =====================================================================
+    // 0. NAVIGATION MULTI-PAGES (3 VUES) & MENU MOBILE
+    // =====================================================================
+    const VALID_PAGES = ['concept', 'luzech', 'configurateur'];
+
+    function navigateTo(pageId, anchorId) {
+      const targetPage = VALID_PAGES.includes(pageId) ? pageId : 'concept';
+
+      document.querySelectorAll('.page-view').forEach((view) => {
+        if (view.id === 'page-' + targetPage) {
+          view.classList.remove('hidden');
+        } else {
+          view.classList.add('hidden');
+        }
+      });
+
+      document.querySelectorAll('.nav-page-btn').forEach((btn) => {
+        const active = btn.dataset.page === targetPage;
+        btn.className = active
+          ? 'nav-page-btn px-4 py-2 rounded-xl bg-charcoal text-white shadow-sm transition-all'
+          : 'nav-page-btn px-4 py-2 rounded-xl text-muted hover:text-charcoal transition-all';
+      });
+
+      document.querySelectorAll('.mobile-page-btn').forEach((btn) => {
+        const active = btn.dataset.page === targetPage;
+        btn.className = active
+          ? 'mobile-page-btn w-full text-left block px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-charcoal text-white transition-colors'
+          : 'mobile-page-btn w-full text-left block px-3.5 py-2.5 rounded-xl text-sm font-medium text-charcoal hover:bg-cream transition-colors';
+      });
+
+      try {
+        const desiredHash = '#' + (anchorId || targetPage);
+        if (window.location.hash !== desiredHash) {
+          history.replaceState(null, '', desiredHash);
+        }
+      } catch (e) {
+        // Ignoré si bloqué par l'environnement
+      }
+
+      if (anchorId) {
+        const el = document.getElementById(anchorId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function syncPageFromHash() {
+      const rawHash = (window.location.hash || '').replace('#', '').toLowerCase();
+      if (rawHash === 'luzech' || rawHash === 'vie-sur-place') {
+        navigateTo('luzech', rawHash === 'vie-sur-place' ? 'vie-sur-place' : null);
+      } else if (rawHash === 'configurateur') {
+        navigateTo('configurateur');
+      } else if (rawHash === 'services' || rawHash === 'methode') {
+        navigateTo('concept', rawHash);
+      } else {
+        navigateTo('concept');
+      }
+    }
+
+    function closeMobileMenu() {
+      const m = document.getElementById('mobileMenu');
+      if (m) m.classList.add('hidden');
+    }
+
+    // =====================================================================
+    // 1. HERO : APERÇU AVANT / APRÈS LUZECH
+    // =====================================================================
+    function setHeroPreview(mode) {
+      const btnAfter = document.getElementById('heroBtnAfter');
+      const btnBefore = document.getElementById('heroBtnBefore');
+      const box = document.getElementById('heroPreviewBox');
+      if (!box) return;
+
+      if (mode === 'after') {
+        btnAfter.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-charcoal text-white transition-all';
+        btnBefore.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-sand text-charcoal hover:bg-borderWarm transition-all';
+        box.innerHTML =
+          '<svg viewBox="0 0 480 360" class="absolute inset-0 w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="240" fill="#23302B"/>' +
+          '<rect x="0" y="240" width="480" height="120" fill="#DDD2C0"/>' +
+          '<line x1="0" y1="270" x2="480" y2="270" stroke="#C7B9A2" stroke-width="1.5"/>' +
+          '<line x1="0" y1="305" x2="480" y2="305" stroke="#C7B9A2" stroke-width="1.5"/>' +
+          '<line x1="120" y1="240" x2="90" y2="360" stroke="#C7B9A2" stroke-width="1.5"/>' +
+          '<line x1="240" y1="240" x2="240" y2="360" stroke="#C7B9A2" stroke-width="1.5"/>' +
+          '<line x1="360" y1="240" x2="390" y2="360" stroke="#C7B9A2" stroke-width="1.5"/>' +
+          '<rect x="275" y="75" width="95" height="165" rx="3" fill="#EFEAE1"/>' +
+          '<rect x="395" y="95" width="44" height="62" rx="4" fill="#F8F5F0"/>' +
+          '<rect x="35" y="65" width="160" height="175" rx="4" fill="#323A36" opacity="0.55"/>' +
+          '</svg>' +
+          '<div class="relative z-10 p-4 sm:p-5 bg-gradient-to-t from-black/85 via-black/55 to-transparent text-white">' +
+          '<div class="text-xs font-semibold">Luzech — Travertin posé, placo enduit &amp; mur pierre</div>' +
+          '<div class="text-[11px] text-white/75 mt-1">Preuve de réalisation par Pop art • Garanties décennale, travaux &amp; AMO via GTMO</div>' +
+          '<button type="button" onclick="navigateTo(\'luzech\')" class="inline-flex items-center gap-1 mt-2.5 px-3 py-1.5 rounded-lg bg-ochre text-white text-[11px] font-semibold hover:bg-ochreDark transition-colors">Voir la galerie témoin →</button>' +
+          '</div>';
+      } else {
+        btnBefore.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-charcoal text-white transition-all';
+        btnAfter.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-sand text-charcoal hover:bg-borderWarm transition-all';
+        box.innerHTML =
+          '<svg viewBox="0 0 480 360" class="absolute inset-0 w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="360" fill="#2E2A25"/>' +
+          '<polygon points="40,140 240,45 440,140" fill="none" stroke="#8C7A63" stroke-width="8"/>' +
+          '<line x1="120" y1="105" x2="360" y2="105" stroke="#8C7A63" stroke-width="6"/>' +
+          '<rect x="70" y="140" width="340" height="150" fill="#463F37" stroke="#6B6053" stroke-width="3"/>' +
+          '<rect x="195" y="185" width="90" height="105" fill="#1F1C18"/>' +
+          '</svg>' +
+          '<div class="relative z-10 p-4 sm:p-5 bg-gradient-to-t from-black/85 via-black/55 to-transparent text-white">' +
+          '<div class="text-xs font-semibold">Point de départ — Grange en pierre brute (~100 m²)</div>' +
+          '<div class="text-[11px] text-white/75 mt-1">Maçonnerie d\'origine, charpente traditionnelle et volumes bruts avant réhabilitation.</div>' +
+          '<button type="button" onclick="navigateTo(\'luzech\')" class="inline-flex items-center gap-1 mt-2.5 px-3 py-1.5 rounded-lg bg-white/15 text-white text-[11px] font-semibold hover:bg-white/25 transition-colors">Voir l\'avant / après →</button>' +
+          '</div>';
+      }
+    }
+
+    // =====================================================================
+    // 2. SERVICES : 3 MODES D'USAGE
+    // =====================================================================
+    const SERVICES_DATA = {
+      secondaire: {
+        title: 'Résidence secondaire — Retrouvez votre maison prête à vivre à chaque séjour',
+        subtitle: 'Nous prenons en charge l\'ouverture et la fermeture, la mise en chauffe avant votre arrivée, la piscine ouverte ou fermée, la tonte de la pelouse et le ménage.',
+        cards: [
+          { icon: '🔑', title: 'Ouverture & fermeture', desc: 'Préparation complète de la propriété avant vos séjours et remise en configuration sécurisée à votre départ.' },
+          { icon: '🔥', title: 'Maison chauffée avant arrivée', desc: 'Chauffage anticipé avant votre départ de Lille pour profiter d\'un intérieur accueillant dès l\'entrée.' },
+          { icon: '🏊', title: 'Piscine ouverte ou fermée', desc: 'Ouverture saisonnière, suivi d\'entretien du bassin et fermeture / hivernage selon la période de l\'année.' },
+          { icon: '🌿', title: 'Tonte pelouse & ménage', desc: 'Tonte régulière des extérieurs et ménage soigné pour consacrer votre temps au repos et à vos proches.' },
+        ],
+      },
+      saisonniere: {
+        title: 'Location saisonnière — Exploitation clé en main, revenus directs propriétaire',
+        subtitle: 'Nous assurons la mise en ligne, l\'accueil des voyageurs, le linge et l\'entretien courant. Les loyers Airbnb/Booking sont versés directement sur votre compte (sans carte T).',
+        cards: [
+          { icon: '📸', title: 'Annonces & calendrier', desc: 'Shooting photo, rédaction d\'annonces et optimisation tarifaire selon la saisonnalité de la Vallée du Lot.' },
+          { icon: '🤝', title: 'Accueil & assistance 7j/7', desc: 'Check-in/check-out soignés, livret d\'accueil local et réactivité terrain en cas de besoin.' },
+          { icon: '🧺', title: 'Ménage hôtelier & linge', desc: 'Remise à neuf entre chaque réservation, gestion de la blanchisserie et contrôle qualité photo.' },
+          { icon: '🏦', title: 'Versements directs', desc: 'Aucun maniement de fonds locatifs : les plateformes vous règlent en direct, nous facturons uniquement notre prestation.' },
+        ],
+      },
+      hybride: {
+        title: 'Formule hybride — Profitez de votre maison et amortissez vos charges',
+        subtitle: 'Bloquez vos semaines en famille ou entre amis, et confiez-nous le bien en location saisonnière sur une base minimale de 4 mois (120 jours/an) pour couvrir les frais annuels.',
+        cards: [
+          { icon: '📅', title: 'Calendrier partagé souple', desc: 'Vous réservez vos dates prioritaires à l\'avance ; nous optimisons les créneaux disponibles.' },
+          { icon: '⚖️', title: 'Équilibre plaisir / rendement', desc: 'Idéal pour financer l\'entretien, les taxes locales et une partie de la mensualité de crédit.' },
+          { icon: '🏡', title: 'Intendance continue', desc: 'Votre maison reste entretenue, chauffée, ventilée et surveillée toute l\'année.' },
+          { icon: '✨', title: 'Transition transparente', desc: 'Rangement de vos effets personnels sécurisé entre vos séjours privés et les séjours voyageurs.' },
+        ],
+      },
+    };
+
+    function selectService(key) {
+      const data = SERVICES_DATA[key] || SERVICES_DATA.secondaire;
+      document.querySelectorAll('.service-tab').forEach((btn) => {
+        const active = btn.dataset.service === key;
+        btn.className = active
+          ? 'service-tab px-5 py-3 rounded-2xl text-sm font-semibold bg-charcoal text-white shadow-sm transition-all'
+          : 'service-tab px-5 py-3 rounded-2xl text-sm font-semibold bg-white border border-borderWarm text-charcoal hover:border-ochre transition-all';
+      });
+
+      const panel = document.getElementById('serviceDetailPanel');
+      if (!panel) return;
+      panel.innerHTML =
+        '<h3 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal">' + data.title + '</h3>' +
+        '<p class="text-sm sm:text-base text-muted mt-2 max-w-3xl">' + data.subtitle + '</p>' +
+        '<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">' +
+        data.cards.map((c) =>
+          '<div class="rounded-2xl bg-cream/70 border border-borderWarm p-5">' +
+          '<div class="text-2xl mb-3">' + c.icon + '</div>' +
+          '<div class="font-semibold text-sm text-charcoal">' + c.title + '</div>' +
+          '<p class="text-xs text-muted mt-1.5 leading-relaxed">' + c.desc + '</p>' +
+          '</div>'
+        ).join('') +
+        '</div>';
+    }
+
+    // =====================================================================
+    // 3. MÉTHODE EN 4 ÉTAPES
+    // =====================================================================
+    const STEPS_DATA = [
+      {
+        badge: 'Étape 01 · Cadrage & cahier des charges',
+        title: 'Définir vos besoins, le mode d\'usage et le périmètre technique',
+        desc: 'Nous clarifions ensemble votre projet (résidence secondaire, location saisonnière ou formule hybride), votre niveau de finition et les postes souhaités sans appliquer de tarif au m² standardisé avant étude.',
+        bullets: [
+          'Cadrage précis de vos attentes depuis Lille ou à distance.',
+          'Sélection des variantes et postes dans le cahier des charges sur-mesure.',
+          'Analyse du bien et étude technique sur place avant chiffrage.',
+        ],
+        noteTitle: 'Précisions sur les garanties GTMO, l\'absence de carte T et la validation juridique/fiscale',
+        noteText: 'Les devis travaux sont validés dans un cadre assurantiel clair (décennale artisans, maîtrise d\'œuvre et garanties GTMO). Aucun maniement de fonds immobiliers ni de loyers n\'est effectué sans carte professionnelle.',
+      },
+      {
+        badge: 'Étape 02 · Exécution Pop art & GTMO',
+        title: 'Piloter les travaux sur place avec un suivi transparent à distance',
+        desc: 'Notre équipe terrain coordonne les corps d\'état sélectionnés (maçonnerie pierre, charpente, isolation, réseaux, travertin) avec des points d\'avancement réguliers en photo et vidéo.',
+        bullets: [
+          'Entreprise travaux référente Pop art et pool d\'artisans locaux audités.',
+          'Suivi de chantier hebdomadaire avec reportings visuels depuis le Lot.',
+          'Contrôle de conformité, respect du planning et gestion des aléas terrain.',
+        ],
+        noteTitle: 'Pourquoi ne pas afficher de forfait fixe au m² ?',
+        noteText: 'En rénovation de bâti ancien en pierre, l\'état réel de la toiture, des murs et des raccordements varie fortement. Le chiffrage détaillé sur devis après visite évite les mauvaises surprises en cours de chantier.',
+      },
+      {
+        badge: 'Étape 03 · Remise des clés & mise en forme',
+        title: 'Réceptionner le chantier et préparer un bien prêt à habiter',
+        desc: 'Nous assurons la levée des réserves, l\'installation du mobilier si souhaité, le ménage de fin de chantier et la mise en valeur photographique.',
+        bullets: [
+          'Procès-verbal de réception et remise du dossier des ouvrages exécutés.',
+          'Ameublement, décoration et équipements prêts à vivre ou à louer.',
+          'Prise en main sur place lors de votre venue dans le Lot.',
+        ],
+        noteTitle: 'Séjour découverte à Luzech',
+        noteText: 'Avant ou pendant votre projet, vous pouvez découvrir concrètement la qualité des réalisations sur notre projet témoin de Luzech et rencontrer l\'équipe terrain.',
+      },
+      {
+        badge: 'Étape 04 · Vie du bien & services continus',
+        title: 'Profiter sereinement de votre propriété toute l\'année',
+        desc: 'Que vous veniez pour les vacances ou que vous exploitiez le bien en courte durée, notre équipe locale assure l\'intendance, la maintenance et l\'accueil.',
+        bullets: [
+          'Intendance résidence secondaire (chauffage, piscine, jardin, ouverture).',
+          'Conciergerie saisonnière complète avec revenus directs propriétaire.',
+          'Interlocuteur unique à Lille et présence physique permanente dans le Lot.',
+        ],
+        noteTitle: 'Un service modulable d\'une année sur l\'autre',
+        noteText: 'Votre rythme de vie évolue ? Vous pouvez basculer d\'une formule résidence secondaire vers une formule hybride ou saisonnière en toute simplicité.',
+      },
+    ];
+
+    function selectStep(index) {
+      const step = STEPS_DATA[index] || STEPS_DATA[0];
+      document.querySelectorAll('.step-tab').forEach((btn) => {
+        const active = Number(btn.dataset.step) === index;
+        btn.className = active
+          ? 'step-tab text-left p-4 rounded-2xl border border-charcoal bg-charcoal text-white shadow-sm transition-all'
+          : 'step-tab text-left p-4 rounded-2xl border border-borderWarm bg-white text-charcoal hover:border-ochre transition-all';
+      });
+
+      const panel = document.getElementById('stepDetailPanel');
+      if (!panel) return;
+      panel.innerHTML =
+        '<div class="grid lg:grid-cols-12 gap-6 items-center">' +
+        '<div class="lg:col-span-5 rounded-2xl overflow-hidden bg-charcoal aspect-[4/3] relative flex flex-col justify-end">' +
+        '<svg viewBox="0 0 400 300" class="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs><linearGradient id="skyStep" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#35414A"/><stop offset="100%" stop-color="#1A1C19"/></linearGradient></defs>' +
+        '<rect width="400" height="300" fill="url(#skyStep)"/>' +
+        '<polygon points="0,240 120,130 240,220 330,150 400,210 400,300 0,300" fill="#272D2A"/>' +
+        '<rect x="75" y="105" width="42" height="38" fill="#F8F5F0" rx="2"/>' +
+        '<polygon points="69,105 96,82 123,105" fill="#D49A3A"/>' +
+        '</svg>' +
+        '<div class="relative z-10 p-4 bg-gradient-to-t from-black/85 to-transparent text-white">' +
+        '<div class="text-[11px] text-ochre font-semibold">' + step.badge + '</div>' +
+        '<div class="text-xs text-white/75 mt-0.5">Lille ↔ Lot &amp; départements voisins</div>' +
+        '</div>' +
+        '</div>' +
+        '<div class="lg:col-span-7">' +
+        '<span class="inline-block px-3 py-1 rounded-full bg-sand text-ochreDark text-xs font-semibold">' + step.badge + '</span>' +
+        '<h3 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal mt-3">' + step.title + '</h3>' +
+        '<p class="text-sm sm:text-base text-muted mt-3 leading-relaxed">' + step.desc + '</p>' +
+        '<ul class="mt-4 space-y-2">' +
+        step.bullets.map((b) =>
+          '<li class="flex items-start gap-2.5 text-sm text-charcoal"><span class="w-5 h-5 rounded-full bg-charcoal text-white text-[11px] flex items-center justify-center shrink-0 mt-0.5">✓</span><span>' + b + '</span></li>'
+        ).join('') +
+        '</ul>' +
+        '<details class="mt-5 rounded-2xl bg-cream border border-borderWarm p-3.5 text-xs text-charcoal cursor-pointer">' +
+        '<summary class="font-semibold">' + step.noteTitle + '</summary>' +
+        '<p class="text-muted mt-2 leading-relaxed">' + step.noteText + '</p>' +
+        '</details>' +
+        '</div>' +
+        '</div>';
+    }
+
+    // =====================================================================
+    // 4. GALERIE TÉMOIN LUZECH
+    // =====================================================================
+    const GALLERY_ITEMS = [
+      { id: 1, phase: 'before', badge: 'Avant · Structure', title: 'Maçonnerie pierre brute', desc: 'État initial des murs en pierre calcaire du Lot avant rejointoiement et reprise des ouvertures.', accent: '#5C5042' },
+      { id: 2, phase: 'before', badge: 'Avant · Volumes', title: 'Volumes & plancher existant', desc: 'Configuration d\'origine sur ~100 m² avant restructuration complète des niveaux.', accent: '#4A433B' },
+      { id: 3, phase: 'before', badge: 'Avant · Charpente', title: 'Charpente traditionnelle', desc: 'Relevé et préparation de la charpente bois existante pour mise en valeur des poutres.', accent: '#69533B' },
+      { id: 4, phase: 'before', badge: 'Avant · Intérieur', title: 'Espace intérieur initial', desc: 'Aperçu du volume brut avant création des réseaux, isolation et cloisonnement.', accent: '#3D3832' },
+      { id: 5, phase: 'after', badge: 'En cours · Isolation', title: 'Doublage & placo enduit', desc: 'Mise en place de l\'isolation thermique performante et finitions lisses prêtes à peindre.', accent: '#2E3B35' },
+      { id: 6, phase: 'after', badge: 'Finition · Sols', title: 'Pose du travertin naturel', desc: 'Sol en pierre naturelle travertin posé dans la pièce de vie pour un rendu chaleureux et durable.', accent: '#8F7347' },
+      { id: 7, phase: 'after', badge: 'Finition · Alliance', title: 'Mur pierre & enduit contemporain', desc: 'Contraste maîtrisé entre les murs en pierre conservés et les lignes contemporaines.', accent: '#394740' },
+      { id: 8, phase: 'after', badge: 'Résultat · Luzech', title: 'Pièce de vie finalisée', desc: 'Volume lumineux, menuiseries posées et finitions soignées réalisées par Pop art sous cadre GTMO.', accent: '#23302B' },
+    ];
+
+    function buildGallerySvg(item) {
+      if (item.phase === 'before') {
+        return (
+          '<svg viewBox="0 0 320 220" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="320" height="220" fill="' + item.accent + '"/>' +
+          '<polygon points="75,105 160,48 245,105" fill="none" stroke="#C4B094" stroke-width="3"/>' +
+          '<rect x="92" y="105" width="136" height="82" fill="none" stroke="#C4B094" stroke-width="2.5"/>' +
+          '<line x1="92" y1="145" x2="228" y2="145" stroke="#C4B094" stroke-width="1.5" stroke-dasharray="4 4"/>' +
+          '</svg>'
+        );
+      }
+      return (
+        '<svg viewBox="0 0 320 220" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="320" height="145" fill="' + item.accent + '"/>' +
+        '<rect x="0" y="145" width="320" height="75" fill="#DDD2C0"/>' +
+        '<line x1="0" y1="175" x2="320" y2="175" stroke="#C4B49A" stroke-width="1.5"/>' +
+        '<line x1="110" y1="145" x2="90" y2="220" stroke="#C4B49A" stroke-width="1.5"/>' +
+        '<line x1="210" y1="145" x2="230" y2="220" stroke="#C4B49A" stroke-width="1.5"/>' +
+        '<rect x="180" y="45" width="66" height="100" rx="2" fill="#F5F0E7"/>' +
+        '</svg>'
+      );
+    }
+
+    function filterGallery(filter) {
+      document.querySelectorAll('.gallery-filter').forEach((btn) => {
+        const active = btn.dataset.filter === filter;
+        btn.className = active
+          ? 'gallery-filter px-4 py-2 rounded-xl text-xs font-semibold bg-charcoal text-white transition-all'
+          : 'gallery-filter px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-borderWarm text-charcoal hover:border-ochre transition-all';
+      });
+
+      const list = filter === 'all' ? GALLERY_ITEMS : GALLERY_ITEMS.filter((i) => i.phase === filter);
+      const grid = document.getElementById('galleryGrid');
+      if (!grid) return;
+
+      grid.innerHTML = list.map((item) =>
+        '<div onclick="openLightbox(' + item.id + ')" class="group cursor-pointer bg-white rounded-2xl border border-borderWarm overflow-hidden shadow-sm hover:shadow-md hover:border-ochre transition-all">' +
+        '<div class="aspect-[4/3] relative overflow-hidden bg-charcoal">' +
+        buildGallerySvg(item) +
+        '<span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-black/65 text-white text-[10px] font-semibold">' + item.badge + '</span>' +
+        '<span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-white/90 text-charcoal text-[10px] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">Agrandir</span>' +
+        '</div>' +
+        '<div class="p-4">' +
+        '<div class="font-semibold text-sm text-charcoal">' + item.title + '</div>' +
+        '<p class="text-xs text-muted mt-1 leading-relaxed">' + item.desc + '</p>' +
+        '</div>' +
+        '</div>'
+      ).join('');
+    }
+
+    function openLightbox(id) {
+      const item = GALLERY_ITEMS.find((i) => i.id === id);
+      if (!item) return;
+      document.getElementById('lightboxVisual').innerHTML = buildGallerySvg(item);
+      document.getElementById('lightboxBadge').textContent = item.badge;
+      document.getElementById('lightboxTitle').textContent = item.title;
+      document.getElementById('lightboxDesc').textContent = item.desc;
+      document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.add('hidden');
+    }
+
+    // =====================================================================
+    // 5. VIE SUR PLACE & ALENTOURS (0–3 H)
+    // =====================================================================
+    const DISTANCES_DATA = {
+      '0-40': [
+        { tag: '0–40 min · Vallée du Lot', title: 'Saint-Cirq-Lapopie & vallée du Lot', desc: 'Flâner dans les ruelles médiévales, admirer les falaises surplombant le Lot et recevoir vos proches dans un décor patrimonial préservé.' },
+        { tag: '0–40 min · Vallée du Lot', title: 'Cingles, vignobles & Cahors', desc: 'Marchés de producteurs, vignobles de Cahors, routes de campagne et points de vue sur les méandres de la rivière.' },
+        { tag: '0–40 min · Vallée du Lot', title: 'Matins calmes & nature', desc: 'Le calme de la campagne lotoise dès le réveil, randonnées, baignade en rivière et déconnexion totale loin de l\'agitation.' },
+      ],
+      '1h-1h30': [
+        { tag: '1 h – 1 h 30 · Causses & Dordogne', title: 'Rocamadour & Gouffre de Padirac', desc: 'Sites emblématiques accessibles à la journée, parfaits pour enrichir les séjours de vos proches ou de vos voyageurs.' },
+        { tag: '1 h – 1 h 30 · Périgord Noir', title: 'Sarlat & vallées de la Dordogne', desc: 'Châteaux, gastronomie du Sud-Ouest et villages classés à un peu plus d\'une heure de route.' },
+        { tag: '1 h – 1 h 30 · Corrèze', title: 'Collonges-la-Rouge & Turenne', desc: 'Escapades patrimoniales en grès rouge et marchés estivaux authentiques.' },
+      ],
+      '2h-3h': [
+        { tag: '1 h 30 – 2 h · Métropole', title: 'Toulouse & aéroport international', desc: 'Accès direct aux vols Lille–Toulouse pour rejoindre votre maison du Lot facilement sur un week-end prolongé.' },
+        { tag: '2 h – 3 h · Montagne', title: 'Massif Central & Aubrac', desc: 'Grands plateaux volcaniques, randonnées d\'été et ski de fond l\'hiver à portée de week-end.' },
+        { tag: '2 h 30 – 3 h · Pyrénées', title: 'Stations des Pyrénées', desc: 'Journées ski ou grands cols pyrénéens pour diversifier les plaisirs en toutes saisons.' },
+      ],
+    };
+
+    function selectDistance(key) {
+      document.querySelectorAll('.dist-tab').forEach((btn) => {
+        const active = btn.dataset.dist === key;
+        btn.className = active
+          ? 'dist-tab text-left p-4 rounded-2xl border border-charcoal bg-charcoal text-white shadow-sm transition-all'
+          : 'dist-tab text-left p-4 rounded-2xl border border-borderWarm bg-white text-charcoal hover:border-ochre transition-all';
+      });
+
+      const list = DISTANCES_DATA[key] || DISTANCES_DATA['0-40'];
+      const grid = document.getElementById('distanceGrid');
+      if (!grid) return;
+      grid.innerHTML = list.map((d) =>
+        '<div class="bg-white rounded-3xl border border-borderWarm overflow-hidden shadow-sm">' +
+        '<div class="h-36 bg-gradient-to-br from-[#2B3D37] to-[#1A1C19] p-4 flex flex-col justify-between text-white">' +
+        '<span class="self-start px-2.5 py-1 rounded-lg bg-black/40 text-[10px] font-semibold">' + d.tag + '</span>' +
+        '<div class="font-serif text-lg font-semibold leading-snug">' + d.title + '</div>' +
+        '</div>' +
+        '<div class="p-5">' +
+        '<p class="text-xs sm:text-sm text-muted leading-relaxed">' + d.desc + '</p>' +
+        '</div>' +
+        '</div>'
+      ).join('');
+    }
+
+    // =====================================================================
+    // 6. CONFIGURATEUR SUR-MESURE & GESTION DES PROJETS (GOOGLE SHEETS)
+    // =====================================================================
+    const FINISH_DESCRIPTIONS = {
+      Essentiel: 'Rénovation saine, fonctionnelle et durable, optimisée pour la maîtrise budgétaire.',
+      Confort: 'Matériaux durables (travertin ou parquet), confort thermique soigné et finitions équilibrées.',
+      Signature: 'Prestations haut de gamme, pierre apparente sublimée, menuiseries et agencements sur-mesure.',
+    };
+
+    const POSTES_LIST = [
+      'Préparation, curage & démolition',
+      'Maçonnerie pierre & ouvertures',
+      'Charpente, toiture & zinguerie',
+      'Isolation thermique & acoustique',
+      'Menuiseries extérieures (alu/bois)',
+      'Plomberie, sanitaires & VMC',
+      'Électricité complète & domotique',
+      'Plâtrerie, enduits & peintures',
+      'Sols (travertin / parquet) & faïence',
+      'Cuisine, ameublement & pack déco',
+    ];
+
+    const DEMO_PROJECTS = [
+      {
+        id: 'DEMO-001',
+        date: '2026-12-15',
+        projectName: 'Grange Luzech — Projet Témoin 100 m²',
+        clientName: 'Famille Delacroix (Lille)',
+        clientEmail: 'contact@exemple-lille.fr',
+        clientPhone: '06 12 34 56 78',
+        surface: 100,
+        finish: 'Confort',
+        usage: 'Formule hybride (4 mois / 120 jours min.)',
+        floor: 'Travertin pierre naturelle (repère Luzech)',
+        heating: 'Poêle à bois + radiateurs inertie',
+        kitchen: 'Cuisine sur-mesure & rangements intégrés',
+        exterior: 'Terrasse pierre/bois & aménagement abords',
+        postes: POSTES_LIST.slice(0, 9),
+        notes: 'Projet de référence inspiré du chantier témoin de Luzech.',
+      },
+      {
+        id: 'DEMO-002',
+        date: '2026-12-20',
+        projectName: 'Maison de bourg Cahors — Pied-à-terre',
+        clientName: 'Marc & Sophie Laurent',
+        clientEmail: 'laurent.m@exemple-lille.fr',
+        clientPhone: '06 98 76 54 32',
+        surface: 75,
+        finish: 'Signature',
+        usage: 'Résidence secondaire',
+        floor: 'Parquet chêne massif ou contrecollé',
+        heating: 'Pompe à chaleur air/air réversible',
+        kitchen: 'Pack mobilier & décoration clé en main',
+        exterior: 'Entretien paysager simple uniquement',
+        postes: [
+          'Préparation, curage & démolition',
+          'Isolation thermique & acoustique',
+          'Plomberie, sanitaires & VMC',
+          'Électricité complète & domotique',
+          'Plâtrerie, enduits & peintures',
+          'Sols (travertin / parquet) & faïence',
+          'Cuisine, ameublement & pack déco',
+        ],
+        notes: 'Résidence secondaire proche centre-ville Cahors avec intendance annuelle.',
+      },
+    ];
+
+    const configState = {
+      surface: 100,
+      finish: 'Confort',
+      usage: 'Formule hybride (4 mois / 120 jours min.)',
+      postes: POSTES_LIST.slice(),
+    };
+
+    let cachedProjects = [];
+
+    function getActiveSheetsUrl() {
+      const saved = safeGetItem('cm_sheets_url');
+      return (saved && saved.trim()) ? saved.trim() : GOOGLE_SCRIPT_URL.trim();
+    }
+
+    function updateSyncStatusUI() {
+      const badge = document.getElementById('syncStatusBadge');
+      if (!badge) return;
+      const url = getActiveSheetsUrl();
+      if (url) {
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Google Sheets connecté';
+      } else {
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-sand text-muted';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span>Mode local (démo)';
+      }
+    }
+
+    function renderPostesCheckboxes() {
+      const container = document.getElementById('postesCheckboxes');
+      if (!container) return;
+      container.innerHTML = POSTES_LIST.map((poste, idx) => {
+        const checked = configState.postes.includes(poste) ? 'checked' : '';
+        return (
+          '<label class="flex items-center gap-2.5 p-3 rounded-xl border border-borderWarm bg-cream/40 hover:border-ochre cursor-pointer text-xs text-charcoal transition-colors">' +
+          '<input type="checkbox" data-poste-idx="' + idx + '" ' + checked + ' onchange="togglePoste(' + idx + ')" class="w-4 h-4 accent-[#1A1C19] rounded" />' +
+          '<span>' + poste + '</span>' +
+          '</label>'
+        );
+      }).join('');
+    }
+
+    function togglePoste(idx) {
+      const poste = POSTES_LIST[idx];
+      if (!poste) return;
+      if (configState.postes.includes(poste)) {
+        configState.postes = configState.postes.filter((p) => p !== poste);
+      } else {
+        configState.postes.push(poste);
+      }
+      updateSummary();
+    }
+
+    function setSurface(val) {
+      const num = Math.max(30, Math.min(450, Number(val) || 100));
+      configState.surface = num;
+      const input = document.getElementById('surfaceInput');
+      if (input) input.value = num;
+      document.querySelectorAll('.surface-preset').forEach((btn) => {
+        const active = Number(btn.dataset.surface) === num;
+        btn.className = active
+          ? 'surface-preset px-3 py-1.5 rounded-lg text-xs font-semibold bg-charcoal text-white border border-charcoal transition-colors'
+          : 'surface-preset px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-charcoal border border-borderWarm hover:border-ochre transition-colors';
+      });
+      updateSummary();
+    }
+
+    function onSurfaceChange(val) {
+      const num = Number(val);
+      if (!isNaN(num) && num >= 20) {
+        configState.surface = num;
+        updateSummary();
+      }
+    }
+
+    function setFinish(level) {
+      configState.finish = level;
+      document.querySelectorAll('.finish-btn').forEach((btn) => {
+        const active = btn.dataset.finish === level;
+        btn.className = active
+          ? 'finish-btn py-2.5 px-2 rounded-xl text-xs font-semibold bg-charcoal text-white border border-charcoal transition-all'
+          : 'finish-btn py-2.5 px-2 rounded-xl text-xs font-semibold bg-white text-charcoal border border-borderWarm hover:border-ochre transition-all';
+      });
+      const descEl = document.getElementById('finishDescription');
+      if (descEl) descEl.textContent = FINISH_DESCRIPTIONS[level] || '';
+      updateSummary();
+    }
+
+    function setUsage(usageLabel) {
+      configState.usage = usageLabel;
+      document.querySelectorAll('.usage-btn').forEach((btn) => {
+        const active = btn.dataset.usage === usageLabel;
+        btn.className = active
+          ? 'usage-btn text-left p-4 rounded-2xl border border-charcoal bg-charcoal text-white shadow-sm transition-all'
+          : 'usage-btn text-left p-4 rounded-2xl border border-borderWarm bg-white text-charcoal hover:border-ochre transition-all';
+      });
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const floor = document.getElementById('varFloor')?.value || '';
+      const heating = document.getElementById('varHeating')?.value || '';
+      const kitchen = document.getElementById('varKitchen')?.value || '';
+      const exterior = document.getElementById('varExterior')?.value || '';
+
+      const sumSurface = document.getElementById('sumSurfaceBadge');
+      const sumFinish = document.getElementById('sumFinish');
+      const sumUsage = document.getElementById('sumUsage');
+      const sumVariants = document.getElementById('sumVariantsList');
+      const sumPostesCount = document.getElementById('sumPostesCount');
+      const postesCounterBadge = document.getElementById('postesCounterBadge');
+      const sumPostesList = document.getElementById('sumPostesList');
+
+      if (sumSurface) sumSurface.textContent = configState.surface + ' m²';
+      if (sumFinish) sumFinish.textContent = configState.finish;
+      if (sumUsage) sumUsage.textContent = configState.usage;
+
+      if (sumVariants) {
+        sumVariants.innerHTML =
+          '<li>• <strong class="text-white">Sol :</strong> ' + floor + '</li>' +
+          '<li>• <strong class="text-white">Chauffage :</strong> ' + heating + '</li>' +
+          '<li>• <strong class="text-white">Cuisine :</strong> ' + kitchen + '</li>' +
+          '<li>• <strong class="text-white">Extérieurs :</strong> ' + exterior + '</li>';
+      }
+
+      const countTxt = configState.postes.length + ' / ' + POSTES_LIST.length + ' postes';
+      if (sumPostesCount) sumPostesCount.textContent = countTxt;
+      if (postesCounterBadge) postesCounterBadge.textContent = countTxt;
+
+      if (sumPostesList) {
+        if (configState.postes.length === 0) {
+          sumPostesList.innerHTML = '<div class="text-white/50 italic">Aucun poste sélectionné.</div>';
+        } else {
+          sumPostesList.innerHTML = configState.postes.map((p) => '<div>✓ ' + p + '</div>').join('');
+        }
+      }
+    }
+
+    function resetConfig() {
+      const sel = document.getElementById('projectSelect');
+      if (sel) sel.value = '';
+      const meta = document.getElementById('loadedProjectMeta');
+      if (meta) meta.classList.add('hidden');
+
+      configState.postes = POSTES_LIST.slice();
+      setSurface(100);
+      setFinish('Confort');
+      setUsage('Formule hybride (4 mois / 120 jours min.)');
+      document.getElementById('varFloor').selectedIndex = 0;
+      document.getElementById('varHeating').selectedIndex = 0;
+      document.getElementById('varKitchen').selectedIndex = 0;
+      document.getElementById('varExterior').selectedIndex = 0;
+      renderPostesCheckboxes();
+      updateSummary();
+      showToast('Configuration type réinitialisée.');
+    }
+
+    function copySummaryToClipboard() {
+      const lines = [
+        'CAHIER DES CHARGES — CLÉ EN MAIN (LILLE ↔ LOT)',
+        'Surface envisagée : ' + configState.surface + ' m²',
+        'Niveau de finition : ' + configState.finish,
+        'Mode de service : ' + configState.usage,
+        'Sol principal : ' + (document.getElementById('varFloor')?.value || ''),
+        'Chauffage : ' + (document.getElementById('varHeating')?.value || ''),
+        'Cuisine : ' + (document.getElementById('varKitchen')?.value || ''),
+        'Extérieurs : ' + (document.getElementById('varExterior')?.value || ''),
+        'Postes retenus (' + configState.postes.length + '/' + POSTES_LIST.length + ') : ' + configState.postes.join(', '),
+      ];
+      copyTextFallback(lines.join('\n'), 'Synthèse copiée dans le presse-papiers.');
+    }
+
+    // =====================================================================
+    // GESTION DES PROJETS (LOCALSTORAGE + GOOGLE SHEETS)
+    // =====================================================================
+    function getLocalProjects() {
+      const raw = safeGetItem('cm_saved_projects');
+      if (!raw) return DEMO_PROJECTS.slice();
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEMO_PROJECTS.slice();
+      } catch (e) {
+        return DEMO_PROJECTS.slice();
+      }
+    }
+
+    function saveLocalProjects(list) {
+      safeSetItem('cm_saved_projects', JSON.stringify(list));
+    }
+
+    function populateProjectDropdown(projects, selectedId) {
+      const sel = document.getElementById('projectSelect');
+      if (!sel) return;
+      const currentVal = selectedId !== undefined ? selectedId : sel.value;
+
+      sel.innerHTML = '<option value="">— Nouveau projet (configuration libre) —</option>';
+      projects.forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = (p.projectName || 'Projet sans nom') + ' · ' + (p.surface || 100) + ' m² (' + (p.date || '') + ')';
+        sel.appendChild(opt);
+      });
+
+      if (currentVal) {
+        sel.value = currentVal;
+      }
+    }
+
+    async function loadProjects(showFeedback) {
+      const url = getActiveSheetsUrl();
+      let projects = getLocalProjects();
+
+      if (url) {
+        try {
+          const res = await fetch(url, { method: 'GET' });
+          if (res.ok) {
+            const remoteData = await res.json();
+            if (Array.isArray(remoteData) && remoteData.length > 0) {
+              projects = remoteData.map((row) => {
+                let parsedPostes = POSTES_LIST.slice();
+                if (Array.isArray(row.postes)) {
+                  parsedPostes = row.postes;
+                } else if (typeof row.postes === 'string' && row.postes.trim()) {
+                  try {
+                    parsedPostes = JSON.parse(row.postes);
+                  } catch (e) {
+                    parsedPostes = row.postes.split(',').map((s) => s.trim()).filter(Boolean);
+                  }
+                }
+                return {
+                  id: String(row.id || ''),
+                  date: String(row.date || ''),
+                  projectName: String(row.projectName || 'Projet'),
+                  clientName: String(row.clientName || ''),
+                  clientEmail: String(row.clientEmail || ''),
+                  clientPhone: String(row.clientPhone || ''),
+                  surface: Number(row.surface) || 100,
+                  finish: String(row.finish || 'Confort'),
+                  usage: String(row.usage || 'Formule hybride (4 mois / 120 jours min.)'),
+                  floor: String(row.floor || ''),
+                  heating: String(row.heating || ''),
+                  kitchen: String(row.kitchen || ''),
+                  exterior: String(row.exterior || ''),
+                  postes: parsedPostes,
+                  notes: String(row.notes || ''),
+                };
+              });
+              saveLocalProjects(projects);
+              if (showFeedback) showToast('Liste synchronisée depuis Google Sheets.');
+            }
+          }
+        } catch (err) {
+          if (showFeedback) showToast('Lecture Google Sheets impossible, affichage des projets locaux.');
+        }
+      } else if (showFeedback) {
+        showToast('Liste locale actualisée.');
+      }
+
+      cachedProjects = projects;
+      populateProjectDropdown(cachedProjects);
+    }
+
+    function setSelectValueSafe(selectId, value) {
+      const el = document.getElementById(selectId);
+      if (!el || !value) return;
+      for (let i = 0; i < el.options.length; i++) {
+        if (el.options[i].value === value) {
+          el.selectedIndex = i;
+          return;
+        }
+      }
+    }
+
+    function loadSelectedProject(projectId) {
+      const meta = document.getElementById('loadedProjectMeta');
+      if (!projectId) {
+        if (meta) meta.classList.add('hidden');
+        return;
+      }
+      const proj = cachedProjects.find((p) => String(p.id) === String(projectId));
+      if (!proj) return;
+
+      setSurface(proj.surface || 100);
+      setFinish(proj.finish || 'Confort');
+      setUsage(proj.usage || 'Formule hybride (4 mois / 120 jours min.)');
+      setSelectValueSafe('varFloor', proj.floor);
+      setSelectValueSafe('varHeating', proj.heating);
+      setSelectValueSafe('varKitchen', proj.kitchen);
+      setSelectValueSafe('varExterior', proj.exterior);
+
+      configState.postes = Array.isArray(proj.postes) ? proj.postes.slice() : POSTES_LIST.slice();
+      renderPostesCheckboxes();
+      updateSummary();
+
+      // Pré-remplir la modale d'édition/duplication
+      document.getElementById('projName').value = proj.projectName || '';
+      document.getElementById('clientName').value = proj.clientName || '';
+      document.getElementById('clientEmail').value = proj.clientEmail || '';
+      document.getElementById('clientPhone').value = proj.clientPhone || '';
+      document.getElementById('projectNotes').value = proj.notes || '';
+
+      if (meta) {
+        meta.textContent = 'Client : ' + (proj.clientName || 'N/A') + (proj.notes ? ' — ' + proj.notes : '');
+        meta.classList.remove('hidden');
+      }
+      showToast('Projet « ' + proj.projectName + ' » chargé.');
+    }
+
+    // =====================================================================
+    // MODALES : INITIER UN PROJET & CONFIG GOOGLE SHEETS
+    // =====================================================================
+    function openBookingModal() {
+      document.getElementById('bookingModal').classList.remove('hidden');
+    }
+
+    function closeBookingModal() {
+      document.getElementById('bookingModal').classList.add('hidden');
+    }
+
+    async function handleProjectSubmit(event) {
+      event.preventDefault();
+      const btn = document.getElementById('submitProjectBtn');
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Enregistrement...';
+
+      const newProject = {
+        id: 'PRJ-' + Date.now().toString().slice(-6),
+        date: new Date().toISOString().slice(0, 10),
+        projectName: document.getElementById('projName').value.trim(),
+        clientName: document.getElementById('clientName').value.trim(),
+        clientEmail: document.getElementById('clientEmail').value.trim(),
+        clientPhone: document.getElementById('clientPhone').value.trim(),
+        surface: configState.surface,
+        finish: configState.finish,
+        usage: configState.usage,
+        floor: document.getElementById('varFloor').value,
+        heating: document.getElementById('varHeating').value,
+        kitchen: document.getElementById('varKitchen').value,
+        exterior: document.getElementById('varExterior').value,
+        postes: configState.postes.slice(),
+        notes: document.getElementById('projectNotes').value.trim(),
+      };
+
+      // 1. Sauvegarde locale immédiate
+      cachedProjects = [newProject].concat(cachedProjects);
+      saveLocalProjects(cachedProjects);
+      populateProjectDropdown(cachedProjects, newProject.id);
+
+      // 2. Envoi vers Google Sheets si configuré
+      const url = getActiveSheetsUrl();
+      let sheetSynced = false;
+      if (url) {
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(newProject),
+          });
+          sheetSynced = true;
+        } catch (err) {
+          console.error('Erreur envoi Google Sheets :', err);
+        }
+      }
+
+      btn.disabled = false;
+      btn.textContent = originalText;
+      closeBookingModal();
+      loadSelectedProject(newProject.id);
+
+      if (sheetSynced) {
+        showToast('Projet enregistré et envoyé sur Google Sheets.');
+      } else {
+        showToast('Projet enregistré dans la liste (mode local).');
+      }
+    }
+
+    function openSheetsConfigModal() {
+      const input = document.getElementById('sheetsUrlInput');
+      if (input) input.value = getActiveSheetsUrl();
+      document.getElementById('sheetsModal').classList.remove('hidden');
+    }
+
+    function closeSheetsConfigModal() {
+      document.getElementById('sheetsModal').classList.add('hidden');
+    }
+
+    function saveSheetsUrl() {
+      const val = (document.getElementById('sheetsUrlInput')?.value || '').trim();
+      safeSetItem('cm_sheets_url', val);
+      updateSyncStatusUI();
+      closeSheetsConfigModal();
+      loadProjects(true);
+    }
+
+    function copyAppsScriptCode() {
+      const code = document.getElementById('appsScriptSnippet')?.textContent || '';
+      copyTextFallback(code, 'Script Google Apps Script copié.');
+    }
+
+    // =====================================================================
+    // INITIALISATION GLOBALE
+    // =====================================================================
+    function initApp() {
+      try {
+        document.getElementById('mobileMenuBtn')?.addEventListener('click', () => {
+          document.getElementById('mobileMenu')?.classList.toggle('hidden');
+        });
+        window.addEventListener('hashchange', syncPageFromHash);
+
+        setHeroPreview('after');
+        selectService('secondaire');
+        selectStep(0);
+        filterGallery('all');
+        selectDistance('0-40');
+
+        renderPostesCheckboxes();
+        setSurface(100);
+        setFinish('Confort');
+        setUsage('Formule hybride (4 mois / 120 jours min.)');
+        updateSyncStatusUI();
+        loadProjects(false);
+        updateSummary();
+        syncPageFromHash();
+      } catch (err) {
+        console.error('Erreur lors de l’initialisation :', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
