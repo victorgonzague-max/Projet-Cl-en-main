@@ -1158,15 +1158,16 @@ function doPost(e) {
     // 4. GALERIE TÉMOIN LUZECH
     // =====================================================================
     const GALLERY_ITEMS = [
-      { id: 1, phase: 'before', image: 'Images/luzech-1.JPG', badge: 'Avant · Structure', title: 'Maçonnerie pierre brute', desc: 'État initial des murs en pierre calcaire du Lot avant rejointoiement et reprise des ouvertures.', accent: '#5C5042' },
-      { id: 2, phase: 'before', image: 'Images/luzech-2.JPG', badge: 'Avant · Volumes', title: 'Volumes & plancher existant', desc: 'Configuration d\'origine sur ~100 m² avant restructuration complète des niveaux.', accent: '#4A433B' },
-      { id: 3, phase: 'before', image: 'Images/luzech-3.JPG', badge: 'Avant · Charpente', title: 'Charpente traditionnelle', desc: 'Relevé et préparation de la charpente bois existante pour mise en valeur des poutres.', accent: '#69533B' },
-      { id: 4, phase: 'before', image: 'Images/luzech-4.JPG', badge: 'Avant · Intérieur', title: 'Espace intérieur initial', desc: 'Aperçu du volume brut avant création des réseaux, isolation et cloisonnement.', accent: '#3D3832' },
-      { id: 5, phase: 'after', image: 'Images/luzech-5.JPG', badge: 'En cours · Isolation', title: 'Doublage & placo enduit', desc: 'Mise en place de l\'isolation thermique performante et finitions lisses prêtes à peindre.', accent: '#2E3B35' },
-      { id: 6, phase: 'after', image: 'Images/luzech-6.JPG', badge: 'Finition · Sols', title: 'Pose du travertin naturel', desc: 'Sol en pierre naturelle travertin posé dans la pièce de vie pour un rendu chaleureux et durable.', accent: '#8F7347' },
-      { id: 7, phase: 'after', image: 'Images/luzech-7.JPG', badge: 'Finition · Alliance', title: 'Mur pierre & enduit contemporain', desc: 'Contraste maîtrisé entre les murs en pierre conservés et les lignes contemporaines.', accent: '#394740' },
-      { id: 8, phase: 'after', image: 'Images/luzech-8.JPG', badge: 'Résultat · Luzech', title: 'Pièce de vie finalisée', desc: 'Volume lumineux, menuiseries posées et finitions soignées réalisées par Pop art sous cadre GTMO.', accent: '#23302B' },
-    ];
+  { id: 1, phase: 'before', image: 'Images/luzech-1.JPG', badge: 'Avant · Structure', title: 'Maçonnerie pierre brute', desc: 'État initial des murs en pierre calcaire du Lot avant rejointoiement et reprise des ouvertures.', accent: '#5C5042' },
+  { id: 2, phase: 'before', image: 'Images/luzech-2.JPG', badge: 'Avant · Volumes', title: 'Volumes & plancher existant', desc: 'Configuration d\'origine sur ~100 m² avant restructuration complète des niveaux.', accent: '#4A433B' },
+  { id: 3, phase: 'before', image: 'Images/IMG_7793.JPG', badge: 'Avant · Extérieur', title: 'Façade & abords', desc: 'Relevé extérieur de la bâtisse avant reprise des ouvertures et finitions.', accent: '#69533B' },
+  { id: 4, phase: 'before', image: 'Images/IMG_7627.JPG', badge: 'Avant · Charpente', title: 'Charpente & volumes bruts', desc: 'Relevé et préparation de la structure existante avant réhabilitation.', accent: '#3D3832' },
+  { id: 5, phase: 'after', image: 'Images/IMG_7632.JPG', badge: 'En cours · Gros œuvre', title: 'Reprise de volume & toiture', desc: 'Mise à nu et préparation du chantier sur les volumes principaux.', accent: '#2E3B35' },
+  { id: 6, phase: 'after', image: 'Images/IMG_7672.JPG', badge: 'En cours · Lumière', title: 'Plancher technique & ouvertures', desc: 'Création des apports de lumière et structuration des niveaux.', accent: '#8F7347' },
+  { id: 7, phase: 'after', image: 'Images/IMG_7708.JPG', badge: 'En cours · Structure', title: 'Ossature & mise à niveau', desc: 'Traitement des volumes et préparation des parements.', accent: '#394740' },
+  { id: 8, phase: 'after', image: 'Images/IMG_7707.JPG', badge: 'En cours · Réseaux', title: 'Réseaux & finitions en cours', desc: 'Avancement des équipements et préparation des surfaces finales.', accent: '#23302B' },
+];
+
 
     function buildGallerySvg(item) {
       if (item.image) {
