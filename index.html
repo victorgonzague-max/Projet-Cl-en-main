@@ -1255,23 +1255,24 @@ function doPost(e) {
     // =====================================================================
     // 5. VIE SUR PLACE & ALENTOURS (0–3 H)
     // =====================================================================
-    const DISTANCES_DATA = {
-      '0-40': [
-        { tag: '0–40 min · Vallée du Lot', title: 'Saint-Cirq-Lapopie & vallée du Lot', desc: 'Flâner dans les ruelles médiévales, admirer les falaises surplombant le Lot et recevoir vos proches dans un décor patrimonial préservé.' },
-        { tag: '0–40 min · Vallée du Lot', title: 'Cingles, vignobles & Cahors', desc: 'Marchés de producteurs, vignobles de Cahors, routes de campagne et points de vue sur les méandres de la rivière.' },
-        { tag: '0–40 min · Vallée du Lot', title: 'Matins calmes & nature', desc: 'Le calme de la campagne lotoise dès le réveil, randonnées, baignade en rivière et déconnexion totale loin de l\'agitation.' },
-      ],
-      '1h-1h30': [
-        { tag: '1 h – 1 h 30 · Causses & Dordogne', title: 'Rocamadour & Gouffre de Padirac', desc: 'Sites emblématiques accessibles à la journée, parfaits pour enrichir les séjours de vos proches ou de vos voyageurs.' },
-        { tag: '1 h – 1 h 30 · Périgord Noir', title: 'Sarlat & vallées de la Dordogne', desc: 'Châteaux, gastronomie du Sud-Ouest et villages classés à un peu plus d\'une heure de route.' },
-        { tag: '1 h – 1 h 30 · Corrèze', title: 'Collonges-la-Rouge & Turenne', desc: 'Escapades patrimoniales en grès rouge et marchés estivaux authentiques.' },
-      ],
-      '2h-3h': [
-        { tag: '1 h 30 – 2 h · Métropole', title: 'Toulouse & aéroport international', desc: 'Accès direct aux vols Lille–Toulouse pour rejoindre votre maison du Lot facilement sur un week-end prolongé.' },
-        { tag: '2 h – 3 h · Montagne', title: 'Massif Central & Aubrac', desc: 'Grands plateaux volcaniques, randonnées d\'été et ski de fond l\'hiver à portée de week-end.' },
-        { tag: '2 h 30 – 3 h · Pyrénées', title: 'Stations des Pyrénées', desc: 'Journées ski ou grands cols pyrénéens pour diversifier les plaisirs en toutes saisons.' },
-      ],
-    };
+ const DISTANCES_DATA = {
+  '0-40': [
+    { image: 'images/saint-cirq.jpg', tag: '0–40 min · Vallée du Lot', title: 'Saint-Cirq-Lapopie & vallée du Lot', desc: 'Flâner dans les ruelles médiévales, admirer les falaises surplombant le Lot et recevoir vos proches dans un décor patrimonial préservé.' },
+    { image: 'images/cahors.jpg', tag: '0–40 min · Vallée du Lot', title: 'Cingles, vignobles & Cahors', desc: 'Marchés de producteurs, vignobles de Cahors, routes de campagne et points de vue sur les méandres de la rivière.' },
+    { image: 'images/campagne-lot.jpg', tag: '0–40 min · Vallée du Lot', title: 'Matins calmes & nature', desc: 'Le calme de la campagne lotoise dès le réveil, randonnées, baignade en rivière et déconnexion totale loin de l\'agitation.' },
+  ],
+  '1h-1h30': [
+    { image: 'images/rocamadour.jpg', tag: '1 h – 1 h 30 · Causses & Dordogne', title: 'Rocamadour & Gouffre de Padirac', desc: 'Sites emblématiques accessibles à la journée, parfaits pour enrichir les séjours de vos proches ou de vos voyageurs.' },
+    { image: 'images/sarlat.jpg', tag: '1 h – 1 h 30 · Périgord Noir', title: 'Sarlat & vallées de la Dordogne', desc: 'Châteaux, gastronomie du Sud-Ouest et villages classés à un peu plus d\'une heure de route.' },
+    { image: 'images/collonges.jpg', tag: '1 h – 1 h 30 · Corrèze', title: 'Collonges-la-Rouge & Turenne', desc: 'Escapades patrimoniales en grès rouge et marchés estivaux authentiques.' },
+  ],
+  '2h-3h': [
+    { image: 'images/toulouse.jpg', tag: '1 h 30 – 2 h · Métropole', title: 'Toulouse & aéroport international', desc: 'Accès direct aux vols Lille–Toulouse pour rejoindre votre maison du Lot facilement sur un week-end prolongé.' },
+    { image: 'images/aubrac.jpg', tag: '2 h – 3 h · Montagne', title: 'Massif Central & Aubrac', desc: 'Grands plateaux volcaniques, randonnées d\'été et ski de fond l\'hiver à portée de week-end.' },
+    { image: 'images/pyrenees.jpg', tag: '2 h 30 – 3 h · Pyrénées', title: 'Stations des Pyrénées', desc: 'Journées ski ou grands cols pyrénéens pour diversifier les plaisirs en toutes saisons.' },
+  ],
+};
+
 
     function selectDistance(key) {
       document.querySelectorAll('.dist-tab').forEach((btn) => {
