@@ -1169,16 +1169,35 @@ function doPost(e) {
 ];
 
 
-    function buildGallerySvg(item) {
-      if (item.phase === 'before') {
-        return (
-          '<svg viewBox="0 0 320 220" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="320" height="220" fill="' + item.accent + '"/>' +
-          '<polygon points="75,105 160,48 245,105" fill="none" stroke="#C4B094" stroke-width="3"/>' +
-          '<rect x="92" y="105" width="136" height="82" fill="none" stroke="#C4B094" stroke-width="2.5"/>' +
-          '<line x1="92" y1="145" x2="228" y2="145" stroke="#C4B094" stroke-width="1.5" stroke-dasharray="4 4"/>' +
-          '</svg>'
-        );
+   function buildGallerySvg(item) {
+  if (item.image) {
+    return (
+      '<img src="' + item.image + '" alt="' + item.title + '" ' +
+      'class="w-full h-full object-cover" loading="lazy" />'
+    );
+  }
+  if (item.phase === 'before') {
+    return (
+      '<svg viewBox="0 0 320 220" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect width="320" height="220" fill="' + item.accent + '"/>' +
+      '<polygon points="75,105 160,48 245,105" fill="none" stroke="#C4B094" stroke-width="3"/>' +
+      '<rect x="92" y="105" width="136" height="82" fill="none" stroke="#C4B094" stroke-width="2.5"/>' +
+      '<line x1="92" y1="145" x2="228" y2="145" stroke="#C4B094" stroke-width="1.5" stroke-dasharray="4 4"/>' +
+      '</svg>'
+    );
+  }
+  return (
+    '<svg viewBox="0 0 320 220" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">' +
+    '<rect width="320" height="145" fill="' + item.accent + '"/>' +
+    '<rect x="0" y="145" width="320" height="75" fill="#DDD2C0"/>' +
+    '<line x1="0" y1="175" x2="320" y2="175" stroke="#C4B49A" stroke-width="1.5"/>' +
+    '<line x1="110" y1="145" x2="90" y2="220" stroke="#C4B49A" stroke-width="1.5"/>' +
+    '<line x1="210" y1="145" x2="230" y2="220" stroke="#C4B49A" stroke-width="1.5"/>' +
+    '<rect x="180" y="45" width="66" height="100" rx="2" fill="#F5F0E7"/>' +
+    '</svg>'
+  );
+}
+
       }
       return (
         '<svg viewBox="0 0 320 220" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">' +
